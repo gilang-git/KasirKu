@@ -13,12 +13,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState } from '@/components/ui';
 import { colors } from '@/constants/theme';
+import { useNotificationObserver } from '@/lib/notifications';
 import { StoreProvider, useStore } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync();
 
 function Routes() {
   const { loadError, reload } = useStore();
+  useNotificationObserver();
   if (loadError)
     return (
       <EmptyState

@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 
 import { SEED_PRODUCTS, type Product } from './catalog';
 import { isSameDay } from './format';
+import { notifyTransaction } from './notifications';
 import { removePhoto } from './proof-storage';
 
 export type User = { id: string; name: string; username: string };
@@ -225,6 +226,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setTransactions((list) => [transaction, ...list]);
       setCart([]);
       setDraftProof(null);
+      notifyTransaction(transaction);
       return transaction;
     },
     [cartLines, cartTotal, user, settings.trxCounter],
