@@ -4,8 +4,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark, Storefront } from '@/components/brand';
-import { Button, T } from '@/components/ui';
-import { colors, space } from '@/constants/theme';
+import { Button, Gradient, T } from '@/components/ui';
+import { colors, font, space } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
 export default function SplashScreen() {
@@ -14,26 +14,23 @@ export default function SplashScreen() {
   const { ready, user } = useStore();
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + space.xxl }]}>
+    <View style={[styles.root, { paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.xxl }]}>
+      <Gradient style={StyleSheet.absoluteFill} />
       <StatusBar style="light" />
       <View style={styles.brand}>
-        <LogoMark size={84} inverted />
-        <T variant="display" color="#FFFFFF" accessibilityRole="header">
-          KasirKu
+        <LogoMark size={56} inverted />
+        <T variant="display" color="#FFFFFF" accessibilityRole="header" style={styles.wordmark}>
+          Kasir{'\n'}Ku
         </T>
-        <T variant="bodyMedium" color="#FFFFFF">
-          Kasir Praktis, Usaha Makin Lancar
+        <T variant="title" color="#FFFFFF">
+          Kasir praktis, usaha makin lancar.
         </T>
       </View>
-      <Storefront />
+      <View style={styles.scene}>
+        <Storefront />
+      </View>
       {ready ? (
-        <Button
-          label="Mulai"
-          variant="light"
-          trailingIcon="arrow-right"
-          onPress={() => router.replace(user ? '/beranda' : '/login')}
-          style={styles.cta}
-        />
+        <Button label="Mulai" variant="light" trailingIcon="arrow-right" onPress={() => router.replace(user ? '/beranda' : '/login')} />
       ) : (
         <View style={styles.loading} accessibilityLabel="Menyiapkan data toko">
           <ActivityIndicator color="#FFFFFF" />
@@ -44,8 +41,9 @@ export default function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.xxl },
-  brand: { alignItems: 'center', gap: space.xs },
-  cta: { alignSelf: 'stretch' },
-  loading: { height: 52, justifyContent: 'center' },
+  root: { flex: 1, backgroundColor: colors.primary, justifyContent: 'space-between', paddingHorizontal: space.xl },
+  brand: { gap: space.sm },
+  wordmark: { fontFamily: font.extrabold, fontSize: 72, lineHeight: 70, letterSpacing: -3, marginLeft: -3 },
+  scene: { alignItems: 'center' },
+  loading: { height: 56, justifyContent: 'center' },
 });

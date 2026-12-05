@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionSummary } from '@/components/transaction-summary';
-import { EmptyState, Header, Screen, T } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { EmptyState, Gradient, Header, Money, Screen, T } from '@/components/ui';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
 
@@ -22,30 +22,31 @@ export default function TransaksiDetailScreen() {
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
           <View style={styles.total}>
-            <T variant="small" color={colors.muted}>
-              Total Dibayar
+            <Gradient style={StyleSheet.absoluteFill} />
+            <T variant="label" color={colors.onInkMuted}>
+              Total dibayar
             </T>
-            <T variant="h1">{rupiah(transaction.total)}</T>
+            <Money value={transaction.total} size="xl" color="#FFFFFF" />
             {!!transaction.cashier && (
-              <T variant="small" color={colors.muted}>
+              <T variant="small" color={colors.onInkMuted}>
                 Kasir: {transaction.cashier}
               </T>
             )}
           </View>
           <TransactionSummary transaction={transaction} />
           <View style={styles.card}>
-            <T variant="title" accessibilityRole="header">
+            <T variant="h2" accessibilityRole="header">
               Barang
             </T>
             {transaction.items.map((item) => (
               <View key={item.productId} style={styles.item}>
                 <View style={styles.flex}>
-                  <T variant="label">{item.name}</T>
+                  <T variant="title">{item.name}</T>
                   <T variant="small" color={colors.muted}>
                     {item.qty} x {rupiah(item.price)}
                   </T>
                 </View>
-                <T variant="label">{rupiah(item.qty * item.price)}</T>
+                <T variant="title">{rupiah(item.qty * item.price)}</T>
               </View>
             ))}
           </View>
@@ -58,7 +59,7 @@ export default function TransaksiDetailScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: space.lg, gap: space.md },
-  total: { padding: space.lg, borderRadius: radius.md, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.border },
-  card: { padding: space.lg, gap: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  total: { padding: space.xl, gap: space.xs, borderRadius: radius.lg, overflow: 'hidden' },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.md, ...glass },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

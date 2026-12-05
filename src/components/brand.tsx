@@ -17,7 +17,7 @@ export function LogoMark({ size = 72, inverted }: { size?: number; inverted?: bo
   );
 }
 
-const AWNING = ['#FFFFFF', '#49B383', '#FFFFFF', '#49B383', '#FFFFFF', '#49B383', '#FFFFFF'];
+const AWNING = ['#FFFFFF', '#8FA8F0', '#FFFFFF', '#8FA8F0', '#FFFFFF', '#8FA8F0', '#FFFFFF'];
 
 function Plant({ flip }: { flip?: boolean }) {
   return (
@@ -60,9 +60,9 @@ export function Storefront() {
 const styles = StyleSheet.create({
   logo: { alignItems: 'center', justifyContent: 'center' },
   scene: { width: 280, height: 190, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 6 },
-  ground: { position: 'absolute', bottom: 0, left: 10, right: 10, height: 26, borderRadius: radius.full, backgroundColor: '#2C9468' },
+  ground: { position: 'absolute', bottom: 0, left: 10, right: 10, height: 26, borderRadius: radius.full, backgroundColor: 'rgba(255, 255, 255, 0.22)' },
   shop: { width: 172, marginBottom: 10, alignItems: 'center' },
-  roof: { width: 180, height: 10, borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: '#0A5237' },
+  roof: { width: 180, height: 10, borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: '#1F3A94' },
   awning: { flexDirection: 'row', width: 180 },
   stripe: { flex: 1, height: 34, borderBottomLeftRadius: 13, borderBottomRightRadius: 13 },
   wall: {
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     height: 54,
     marginBottom: 14,
     borderRadius: 6,
-    backgroundColor: '#17805A',
+    backgroundColor: '#2F56CC',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
   doorGlass: { width: 24, height: 26, borderRadius: 4, backgroundColor: '#F8E8B4' },
   counter: { width: 180, height: 8, borderRadius: 3, backgroundColor: '#D9B56A' },
   plant: { width: 44, height: 92, marginBottom: 10, alignItems: 'center', justifyContent: 'flex-end' },
-  leaf: { position: 'absolute', width: 18, borderRadius: radius.full, backgroundColor: '#49B383' },
-  leafTall: { height: 58, bottom: 24, backgroundColor: '#6CCB9D' },
+  leaf: { position: 'absolute', width: 18, borderRadius: radius.full, backgroundColor: '#8FA8F0' },
+  leafTall: { height: 58, bottom: 24, backgroundColor: '#B9C6F7' },
   leafLeft: { height: 42, bottom: 20, left: 4, transform: [{ rotate: '-32deg' }] },
   leafRight: { height: 42, bottom: 20, right: 4, transform: [{ rotate: '32deg' }] },
   pot: { width: 30, height: 24, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, backgroundColor: '#F8E8B4' },

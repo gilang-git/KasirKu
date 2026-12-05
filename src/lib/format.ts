@@ -26,3 +26,9 @@ export const isSameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 export const parsePrice = (text: string) => Number(text.replace(/\D/g, '')) || 0;
+
+export function compactRupiah(n: number) {
+  if (n < 1000) return String(Math.round(n));
+  if (n < 1_000_000) return `${String(Math.round(n / 100) / 10).replace('.', ',')}rb`;
+  return `${String(Math.round(n / 100_000) / 10).replace('.', ',')}jt`;
+}

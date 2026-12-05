@@ -3,10 +3,9 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, EmptyState, Header, Icon, Screen, T, Tap } from '@/components/ui';
+import { Button, EmptyState, Gradient, Header, Icon, Money, Screen, T, Tap } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 import type { IconName } from '@/lib/catalog';
-import { rupiah } from '@/lib/format';
 import { useStore, type PaymentMethod } from '@/lib/store';
 
 const METHODS: { id: PaymentMethod; name: string; hint: string; icon: IconName }[] = [
@@ -17,7 +16,7 @@ const METHODS: { id: PaymentMethod; name: string; hint: string; icon: IconName }
 export default function PembayaranScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { cartLines, cartTotal, checkout } = useStore();
+  const { cartLines, cartTotal, cartCount, checkout } = useStore();
   const [method, setMethod] = useState<PaymentMethod>('tunai');
   const [done, setDone] = useState(false);
 
@@ -48,13 +47,14 @@ export default function PembayaranScreen() {
       <Header title="Pembayaran" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.total}>
-          <T variant="small" color={colors.muted}>
-            Total Belanja
+          <Gradient style={StyleSheet.absoluteFill} />
+          <T variant="label" color={colors.onInkMuted}>
+            Total belanja, {cartCount} barang
           </T>
-          <T variant="h1">{rupiah(cartTotal)}</T>
+          <Money value={cartTotal} size="xl" color="#FFFFFF" />
         </View>
-        <T variant="title" accessibilityRole="header">
-          Pilih Metode Pembayaran
+        <T variant="h2" accessibilityRole="header" style={styles.heading}>
+          Bayar pakai apa?
         </T>
         <View accessibilityRole="radiogroup" style={styles.methods}>
           {METHODS.map((m) => {
@@ -67,9 +67,8 @@ export default function PembayaranScreen() {
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={`${m.name}. ${m.hint}`}
                 style={[styles.method, selected && styles.methodSelected]}>
-                <View style={[styles.radio, selected && styles.radioSelected]}>{selected && <View style={styles.radioDot} />}</View>
-                <View style={styles.methodIcon}>
-                  <Icon name={m.icon} size={26} color={colors.primary} />
+                <View style={[styles.methodIcon, selected && styles.methodIconSelected]}>
+                  <Icon name={m.icon} size={26} color={selected ? '#FFFFFF' : colors.ink} />
                 </View>
                 <View style={styles.flex}>
                   <T variant="title">{m.name}</T>
@@ -77,13 +76,21 @@ export default function PembayaranScreen() {
                     {m.hint}
                   </T>
                 </View>
+                <View style={[styles.radio, selected && styles.radioSelected]}>
+                  {selected && <Icon name="check" size={16} color="#FFFFFF" />}
+                </View>
               </Tap>
             );
           })}
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
-        <Button label={method === 'qris' ? 'Lanjut, Foto Bukti QRIS' : 'Lanjut'} onPress={next} />
+        <Button
+          label={method === 'qris' ? 'Lanjut, Foto Bukti QRIS' : 'Selesaikan Pembayaran'}
+          variant="accent"
+          trailingIcon={method === 'qris' ? 'camera-outline' : 'check'}
+          onPress={next}
+        />
       </View>
     </Screen>
   );
@@ -91,9 +98,10 @@ export default function PembayaranScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.lg },
-  total: { padding: space.lg, borderRadius: radius.md, backgroundColor: colors.primaryTint, borderWidth: 1, borderColor: colors.border },
-  methods: { gap: space.md },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.md },
+  total: { padding: space.xl, gap: space.xs, borderRadius: radius.lg, overflow: 'hidden' },
+  heading: { marginTop: space.md },
+  methods: { gap: space.sm },
   method: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -101,29 +109,22 @@ const styles = StyleSheet.create({
     minHeight: 84,
     padding: space.lg,
     borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.glassBorder,
     backgroundColor: colors.surface,
   },
-  methodSelected: { borderColor: colors.primary },
+  methodSelected: { borderColor: colors.ink },
   radio: {
-    width: 22,
-    height: 22,
+    width: 26,
+    height: 26,
     borderRadius: radius.full,
     borderWidth: 2,
     borderColor: colors.faint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioSelected: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: radius.full, backgroundColor: colors.primary },
-  methodIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  radioSelected: { borderColor: colors.ink, backgroundColor: colors.ink },
+  methodIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  methodIconSelected: { backgroundColor: colors.ink },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md },
 });

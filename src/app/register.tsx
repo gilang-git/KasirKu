@@ -33,7 +33,7 @@ export default function RegisterScreen() {
   const clear = (set: (v: string) => void) => (v: string) => (set(v), setError(''));
 
   return (
-    <AuthShell subtitle="Buat akun kasir baru">
+    <AuthShell title="Daftar" subtitle="Buat akun kasir baru di perangkat ini.">
       <View style={styles.form}>
         <Field icon="store-outline" placeholder="Nama Anda" value={name} onChangeText={clear(setName)} autoComplete="name" returnKeyType="next" />
         <Field
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
   eye: { marginRight: -space.md },
   submit: { marginTop: space.sm },
   switch: { textAlign: 'center', marginTop: space.sm },
-  link: { color: colors.primary, fontFamily: font.bold, paddingVertical: space.md },
+  link: { color: colors.primaryDark, fontFamily: font.bold, paddingVertical: space.md },
 });

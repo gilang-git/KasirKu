@@ -1,9 +1,10 @@
 import { Tabs, useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { Gradient, Icon, T, Tap } from '@/components/ui';
+import { colors, font, radius, space } from '@/constants/theme';
 import type { IconName } from '@/lib/catalog';
 import { useStore } from '@/lib/store';
 
@@ -53,7 +54,8 @@ function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps
         {tabs.slice(0, 2)}
         <View style={styles.fabSlot}>
           <Tap onPress={() => router.push('/kategori')} accessibilityLabel="Transaksi baru" style={styles.fab}>
-            <Icon name="plus" size={30} color="#FFFFFF" />
+            <Gradient style={StyleSheet.absoluteFill} />
+            <Icon name="plus" size={32} color="#FFFFFF" />
           </Tap>
         </View>
         {tabs.slice(2)}
@@ -64,12 +66,15 @@ function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps
 
 export default function TabsLayout() {
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
-      <Tabs.Screen name="beranda" options={{ title: 'Beranda' }} />
-      <Tabs.Screen name="produk" options={{ title: 'Produk' }} />
-      <Tabs.Screen name="transaksi" options={{ title: 'Transaksi' }} />
-      <Tabs.Screen name="akun" options={{ title: 'Akun' }} />
-    </Tabs>
+    <>
+      <StatusBar style="light" />
+      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+        <Tabs.Screen name="beranda" options={{ title: 'Beranda' }} />
+        <Tabs.Screen name="produk" options={{ title: 'Produk' }} />
+        <Tabs.Screen name="transaksi" options={{ title: 'Transaksi' }} />
+        <Tabs.Screen name="akun" options={{ title: 'Akun' }} />
+      </Tabs>
+    </>
   );
 }
 
@@ -78,22 +83,23 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    paddingTop: space.sm,
-    backgroundColor: colors.surface,
+    paddingTop: space.md,
+    backgroundColor: colors.sheet,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.glassBorder,
   },
   tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  tabLabelActive: { fontFamily: 'PlusJakartaSans_600SemiBold' },
+  tabLabelActive: { fontFamily: font.bold },
   fabSlot: { flex: 1, alignItems: 'center' },
   fab: {
-    width: 56,
-    height: 56,
-    marginTop: -26,
-    borderRadius: radius.full,
-    backgroundColor: colors.primary,
+    width: 64,
+    height: 64,
+    marginTop: -34,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.ink,
     borderWidth: 4,
-    borderColor: colors.surface,
+    borderColor: colors.sheet,
     alignItems: 'center',
     justifyContent: 'center',
   },

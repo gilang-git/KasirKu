@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { Icon, ProductThumb, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, font, glass, radius, space } from '@/constants/theme';
 import type { Product } from '@/lib/catalog';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
@@ -24,11 +24,11 @@ export function AddButton({ product }: { product: Product }) {
   return (
     <Tap onPress={add} accessibilityLabel={`Tambah ${product.name} ke keranjang`} hitSlop={10}>
       <Animated.View style={[styles.add, { transform: [{ scale }] }]}>
-        <Icon name="plus" size={20} color="#FFFFFF" />
+        <Icon name="plus" size={22} color="#FFFFFF" />
       </Animated.View>
       {qty > 0 && (
         <View style={styles.badge} accessibilityLabel={`${qty} di keranjang`}>
-          <T variant="small" color={colors.text} style={styles.badgeText}>
+          <T variant="small" color="#FFFFFF" style={styles.badgeText}>
             {qty}
           </T>
         </View>
@@ -40,14 +40,12 @@ export function AddButton({ product }: { product: Product }) {
 export function ProductCard({ product }: { product: Product }) {
   return (
     <View style={styles.card}>
-      <View style={styles.thumb}>
-        <ProductThumb product={product} size={76} />
-      </View>
-      <T variant="label" numberOfLines={2} style={styles.name}>
+      <ProductThumb product={product} size={64} />
+      <T variant="title" numberOfLines={2} style={styles.name}>
         {product.name}
       </T>
       <View style={styles.footer}>
-        <T variant="label" color={colors.muted}>
+        <T variant="title" numberOfLines={1} style={styles.price}>
           {rupiah(product.price)}
         </T>
         <AddButton product={product} />
@@ -57,30 +55,22 @@ export function ProductCard({ product }: { product: Product }) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.md,
-    gap: space.xs,
-  },
-  thumb: { alignItems: 'center', paddingVertical: space.sm },
-  name: { minHeight: 36 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  add: { width: 34, height: 34, borderRadius: radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  card: { flex: 1, ...glass, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  name: { minHeight: 44, marginTop: space.xs },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  price: { flex: 1, fontFamily: font.extrabold },
+  add: { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: -8,
     right: -8,
-    minWidth: 20,
-    height: 20,
+    minWidth: 22,
+    height: 22,
     paddingHorizontal: 5,
     borderRadius: radius.full,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 11, lineHeight: 14 },
+  badgeText: { fontFamily: font.bold, fontSize: 11, lineHeight: 14 },
 });

@@ -1,12 +1,15 @@
-import { useRouter, type Href } from 'expo-router';
-import { useState } from 'react';
+import { useIsFocused, useRouter, type Href } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, IconButton, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { AreaChart, Donut, Legend, MiniBars } from '@/components/charts';
+import { Gradient, Icon, IconButton, Money, Screen, T, Tap } from '@/components/ui';
+import { colors, font, glass, radius, space } from '@/constants/theme';
 import { CATEGORIES, type IconName } from '@/lib/catalog';
-import { formatDateTime, rupiah } from '@/lib/format';
+import { formatDateTime, formatTime, rupiah } from '@/lib/format';
+import { dailySeries } from '@/lib/stats';
 import { useStore } from '@/lib/store';
 
 const MENU: { label: string; icon: IconName; href: Href }[] = [
@@ -20,90 +23,229 @@ const MENU: { label: string; icon: IconName; href: Href }[] = [
 export default function BerandaScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, todayTotal, transactions, cartCount } = useStore();
+  const { user, settings, transactions, cartCount } = useStore();
+  const focused = useIsFocused();
   const [showActivity, setShowActivity] = useState(false);
-  const firstName = user?.name.split(' ')[0] ?? '';
   const recent = transactions.slice(0, 5);
+  const initials = (user?.name ?? '')
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
+  const week = useMemo(() => dailySeries(transactions, 7), [transactions]);
+  const today = week[6];
+  const yesterday = week[5];
+  const weekTotal = week.reduce((sum, d) => sum + d.total, 0);
+  const weekTunai = week.reduce((sum, d) => sum + d.tunai, 0);
+  const weekCount = week.reduce((sum, d) => sum + d.count, 0);
+  const tunaiShare = weekTotal ? weekTunai / weekTotal : 0;
+  const change = yesterday.total ? Math.round(((today.total - yesterday.total) / yesterday.total) * 100) : null;
 
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.md }]}>
+    <Screen>
+      {focused && <StatusBar style="dark" />}
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg }]}>
         <View style={styles.topBar}>
-          <T variant="h1" color={colors.primaryDark}>
-            KasirKu
-          </T>
-          <IconButton icon="bell-outline" label="Aktivitas terbaru" onPress={() => setShowActivity(true)} />
-        </View>
-
-        <View>
-          <T variant="h2" accessibilityRole="header">
-            Halo, {firstName} 👋
-          </T>
-          <T variant="small" color={colors.muted}>
-            Selamat berjualan hari ini!
-          </T>
+          <Gradient style={styles.avatar}>
+            <T variant="title" color="#FFFFFF">
+              {initials}
+            </T>
+          </Gradient>
+          <View style={styles.flex}>
+            <T variant="small" color={colors.muted} numberOfLines={1}>
+              Selamat datang di {settings.storeName},
+            </T>
+            <T variant="h2" numberOfLines={1} accessibilityRole="header">
+              {user?.name}
+            </T>
+          </View>
+          <IconButton icon="bell-outline" label="Aktivitas terbaru" onPress={() => setShowActivity(true)} style={styles.bell} />
         </View>
 
         <Tap
           onPress={() => router.push('/laporan')}
-          accessibilityLabel={`Total penjualan hari ini ${rupiah(todayTotal)}. Buka laporan`}
-          style={styles.sales}>
-          <View style={styles.flex}>
-            <T variant="small" color="#FFFFFF">
-              Total Penjualan Hari Ini
+          accessibilityLabel={`Penjualan hari ini ${rupiah(today.total)}, ${today.count} transaksi. Buka laporan`}
+          style={styles.hero}>
+          <Gradient style={StyleSheet.absoluteFill} />
+          <View style={styles.heroHead}>
+            <T variant="label" color={colors.onInkMuted} style={styles.flex}>
+              Penjualan hari ini
             </T>
-            <T variant="h1" color="#FFFFFF">
-              {rupiah(todayTotal)}
-            </T>
+            {change !== null && (
+              <View style={styles.change}>
+                <Icon name={change >= 0 ? 'arrow-top-right' : 'arrow-bottom-right'} size={14} color="#FFFFFF" />
+                <T variant="label" color="#FFFFFF">
+                  {change > 0 ? '+' : ''}
+                  {change}% dari kemarin
+                </T>
+              </View>
+            )}
           </View>
-          <Icon name="chart-bar" size={34} color="#FFFFFF" />
+          <View style={styles.heroBody}>
+            <Money value={today.total} size="xl" color="#FFFFFF" style={styles.flex} />
+            <MiniBars values={week.map((d) => d.total)} color="#FFFFFF" height={44} />
+          </View>
         </Tap>
 
-        <View style={styles.grid}>
+        <View style={styles.stats}>
+          <View style={styles.stat}>
+            <T variant="label" color={colors.muted}>
+              Transaksi hari ini
+            </T>
+            <View style={styles.statBody}>
+              <T variant="h1">{today.count}</T>
+              <MiniBars values={week.map((d) => d.count)} />
+            </View>
+          </View>
+          <View style={styles.stat}>
+            <T variant="label" color={colors.muted}>
+              Tunai, 7 hari
+            </T>
+            <View style={styles.statBody}>
+              <T variant="h1">{weekTotal ? `${Math.round(tunaiShare * 100)}%` : '-'}</T>
+              <Donut
+                share={tunaiShare}
+                size={52}
+                empty={weekTotal === 0}
+                label={weekTotal ? `Tunai ${Math.round(tunaiShare * 100)} persen, QRIS ${Math.round((1 - tunaiShare) * 100)} persen` : 'Belum ada data'}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHead}>
+            <View style={styles.flex}>
+              <T variant="title" accessibilityRole="header">
+                Penjualan 7 hari
+              </T>
+              <Legend
+                items={[
+                  { name: 'Tunai', color: colors.primary },
+                  { name: 'QRIS', color: colors.accent },
+                ]}
+              />
+            </View>
+            <View style={styles.figure}>
+              <T variant="small" color={colors.muted}>
+                Total
+              </T>
+              <T variant="h2">{rupiah(weekTotal)}</T>
+            </View>
+            <View style={styles.figure}>
+              <T variant="small" color={colors.muted}>
+                Transaksi
+              </T>
+              <T variant="h2">{weekCount}</T>
+            </View>
+          </View>
+          {weekTotal === 0 ? (
+            <T color={colors.muted} style={styles.chartEmpty}>
+              Belum ada penjualan dalam 7 hari terakhir. Grafik muncul setelah transaksi pertama.
+            </T>
+          ) : (
+            <AreaChart
+              labels={week.map((d) => d.label)}
+              series={[
+                { name: 'Tunai', color: colors.primary, values: week.map((d) => d.tunai) },
+                { name: 'QRIS', color: colors.accent, values: week.map((d) => d.qris) },
+              ]}
+            />
+          )}
+        </View>
+
+        <View style={styles.menu}>
           {MENU.map((item) => (
-            <Tap key={item.label} onPress={() => router.push(item.href)} accessibilityLabel={item.label} style={styles.tile}>
-              <Icon name={item.icon} size={26} color={colors.primary} />
-              <T variant="small" style={styles.tileLabel}>
+            <Tap key={item.label} onPress={() => router.push(item.href)} accessibilityLabel={item.label} style={styles.menuItem}>
+              <View style={styles.menuIcon}>
+                <Icon name={item.icon} size={24} color={colors.ink} />
+                {item.label === 'Keranjang' && cartCount > 0 && (
+                  <View style={styles.count}>
+                    <T variant="small" color="#FFFFFF" style={styles.countText}>
+                      {cartCount}
+                    </T>
+                  </View>
+                )}
+              </View>
+              <T variant="small" numberOfLines={1} style={styles.menuLabel}>
                 {item.label}
               </T>
-              {item.label === 'Keranjang' && cartCount > 0 && (
-                <View style={styles.count}>
-                  <T variant="small" style={styles.countText}>
-                    {cartCount}
+            </Tap>
+          ))}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHead}>
+            <T variant="title" accessibilityRole="header" style={styles.flex}>
+              Aktivitas terbaru
+            </T>
+            {recent.length > 0 && (
+              <Tap onPress={() => router.push('/transaksi')} accessibilityLabel="Lihat semua transaksi" style={styles.seeAll}>
+                <T variant="label" color={colors.primaryDark}>
+                  Semua
+                </T>
+                <Icon name="chevron-right" size={18} color={colors.primaryDark} />
+              </Tap>
+            )}
+          </View>
+          {recent.length === 0 ? (
+            <T color={colors.muted}>Belum ada transaksi. Pembayaran yang masuk akan muncul di sini.</T>
+          ) : (
+            recent.slice(0, 3).map((trx) => (
+              <Tap
+                key={trx.id}
+                onPress={() => router.push({ pathname: '/transaksi/[id]', params: { id: trx.id } })}
+                accessibilityLabel={`${trx.number}, ${rupiah(trx.total)}`}
+                style={styles.recent}>
+                <View style={styles.activityIcon}>
+                  <Icon name={trx.method === 'qris' ? 'qrcode' : 'cash'} size={20} color={colors.primary} />
+                </View>
+                <View style={styles.flex}>
+                  <T variant="label" numberOfLines={1}>
+                    Pembayaran {trx.method === 'qris' ? 'QRIS' : 'tunai'} {rupiah(trx.total)}
+                  </T>
+                  <T variant="small" color={colors.muted}>
+                    {trx.number}
                   </T>
                 </View>
-              )}
-            </Tap>
-          ))}
+                <T variant="small" color={colors.muted}>
+                  {formatTime(trx.createdAt)}
+                </T>
+              </Tap>
+            ))
+          )}
         </View>
 
-        <View style={styles.sectionHead}>
-          <T variant="title" accessibilityRole="header">
-            Kategori Barang
-          </T>
-          <Tap onPress={() => router.push('/kategori')} accessibilityLabel="Lihat semua kategori" style={styles.seeAll}>
-            <T variant="label" color={colors.primary}>
-              Lihat Semua
+        <View style={styles.section}>
+          <View style={styles.sectionHead}>
+            <T variant="h2" accessibilityRole="header">
+              Mulai jual dari kategori
             </T>
-            <Icon name="chevron-right" size={18} color={colors.primary} />
-          </Tap>
-        </View>
-
-        <View style={styles.grid}>
-          {CATEGORIES.map((category) => (
-            <Tap
-              key={category.id}
-              onPress={() => router.push({ pathname: '/kategori/[id]', params: { id: category.id } })}
-              accessibilityLabel={`Kategori ${category.name}`}
-              style={styles.tile}>
-              <View style={[styles.categoryIcon, { backgroundColor: category.bg }]}>
-                <Icon name={category.icon} size={24} color={category.fg} />
-              </View>
-              <T variant="small" style={styles.tileLabel} numberOfLines={2}>
-                {category.name}
+            <Tap onPress={() => router.push('/kategori')} accessibilityLabel="Lihat semua kategori" style={styles.seeAll}>
+              <T variant="label" color={colors.primaryDark}>
+                Semua
               </T>
+              <Icon name="chevron-right" size={18} color={colors.primaryDark} />
             </Tap>
-          ))}
+          </View>
+
+          <View style={styles.grid}>
+            {CATEGORIES.map((category) => (
+              <Tap
+                key={category.id}
+                onPress={() => router.push({ pathname: '/kategori/[id]', params: { id: category.id } })}
+                accessibilityLabel={`Kategori ${category.name}`}
+                style={styles.tile}>
+                <View style={[styles.tileIcon, { backgroundColor: category.bg }]}>
+                  <Icon name={category.icon} size={22} color={category.fg} />
+                </View>
+                <T variant="label" numberOfLines={2} style={styles.flex}>
+                  {category.name}
+                </T>
+              </Tap>
+            ))}
+          </View>
         </View>
       </ScrollView>
 
@@ -129,7 +271,7 @@ export default function BerandaScreen() {
                     setShowActivity(false);
                     router.push({ pathname: '/transaksi/[id]', params: { id: trx.id } });
                   }}
-                  accessibilityLabel={`${trx.number}, ${rupiah(trx.total)}`}
+                  accessibilityLabel={`Buka ${trx.number}, ${rupiah(trx.total)}`}
                   style={styles.activity}>
                   <View style={styles.activityIcon}>
                     <Icon name={trx.method === 'qris' ? 'qrcode' : 'cash'} size={20} color={colors.primary} />
@@ -149,82 +291,82 @@ export default function BerandaScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.lg },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: -space.sm },
-  sales: {
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl + space.lg, gap: space.md },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xs },
+  avatar: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  bell: { borderRadius: radius.md, ...glass },
+  hero: { padding: space.xl, gap: space.md, borderRadius: radius.lg, overflow: 'hidden' },
+  heroHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  change: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: space.xl,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
+    gap: 2,
+    paddingHorizontal: space.sm,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    backgroundColor: colors.inkSoft,
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  tile: {
-    width: '30.5%',
-    flexGrow: 1,
-    maxWidth: '31.5%',
-    minHeight: 88,
-    paddingVertical: space.md,
-    paddingHorizontal: space.xs,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-  },
-  tileLabel: { fontFamily: 'PlusJakartaSans_600SemiBold', textAlign: 'center' },
+  heroBody: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  stats: { flexDirection: 'row', gap: space.md },
+  stat: { flex: 1, padding: space.lg, gap: space.sm, borderRadius: radius.lg, ...glass },
+  statBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...glass },
+  cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },
+  figure: { alignItems: 'flex-end' },
+  chartEmpty: { paddingVertical: space.xl },
+  menu: { flexDirection: 'row', marginHorizontal: -space.sm, marginVertical: space.xs },
+  menuItem: { flex: 1, alignItems: 'center', gap: space.sm },
+  menuIcon: { width: 56, height: 56, borderRadius: radius.md, ...glass, alignItems: 'center', justifyContent: 'center' },
+  menuLabel: { fontFamily: font.semibold, fontSize: 11 },
   count: {
     position: 'absolute',
-    top: space.sm,
-    right: space.sm,
-    minWidth: 20,
-    height: 20,
+    top: -6,
+    right: -6,
+    minWidth: 22,
+    height: 22,
     paddingHorizontal: 5,
     borderRadius: radius.full,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { fontFamily: 'PlusJakartaSans_700Bold', fontSize: 11, lineHeight: 14 },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xs },
+  countText: { fontFamily: font.bold, fontSize: 11, lineHeight: 14 },
+  recent: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
+  section: { gap: space.sm, marginTop: space.xs },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   seeAll: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
-  categoryIcon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(11, 15, 13, 0.55)' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  tile: {
+    width: '47%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 68,
+    padding: space.md,
+    borderRadius: radius.md,
+    ...glass,
+  },
+  tileIcon: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(19, 26, 53, 0.5)' },
   sheet: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    backgroundColor: colors.sheet,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     paddingHorizontal: space.lg,
-    paddingTop: space.md,
+    paddingTop: space.lg,
   },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: -space.sm },
   sheetEmpty: { paddingVertical: space.xxl, textAlign: 'center' },
-  activity: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: 60,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  activityIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  activity: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, borderTopWidth: 1, borderTopColor: colors.border },
+  activityIcon: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
 });

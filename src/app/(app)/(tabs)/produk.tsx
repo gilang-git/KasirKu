@@ -1,18 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CartBar } from '@/components/cart-bar';
 import { AddButton } from '@/components/product-card';
-import { Button, EmptyState, Field, Icon, ProductThumb, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { Button, EmptyState, Field, Icon, ProductThumb, Screen, Slab, T, Tap } from '@/components/ui';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { CATEGORIES, categoryById } from '@/lib/catalog';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
 
 export default function ProdukScreen() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { products } = useStore();
   const [query, setQuery] = useState('');
@@ -26,21 +24,26 @@ export default function ProdukScreen() {
   const addProduct = () => router.push({ pathname: '/produk-form', params: categoryId ? { kategori: categoryId } : {} });
 
   return (
-    <View style={styles.root}>
-      <View style={[styles.head, { paddingTop: insets.top + space.md }]}>
+    <Screen>
+      <Slab>
         <View style={styles.titleRow}>
-          <T variant="h1" accessibilityRole="header">
-            Produk
-          </T>
+          <View style={styles.flex}>
+            <T variant="h1" color="#FFFFFF" accessibilityRole="header">
+              Produk
+            </T>
+            <T variant="small" color={colors.onInkMuted}>
+              {products.length} barang dagangan
+            </T>
+          </View>
           <Tap onPress={addProduct} accessibilityLabel="Tambah produk baru" style={styles.addNew}>
-            <Icon name="plus" size={18} color={colors.primaryDark} />
-            <T variant="label" color={colors.primaryDark}>
+            <Icon name="plus" size={20} color={colors.ink} />
+            <T variant="title" color={colors.ink}>
               Tambah
             </T>
           </Tap>
         </View>
-        <Field icon="magnify" placeholder="Cari produk..." value={query} onChangeText={setQuery} returnKeyType="search" autoCorrect={false} />
-      </View>
+        <Field icon="magnify" placeholder="Cari produk..." value={query} onChangeText={setQuery} returnKeyType="search" autoCorrect={false} style={styles.search} />
+      </Slab>
 
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -82,12 +85,12 @@ export default function ProdukScreen() {
               onPress={() => router.push({ pathname: '/produk-form', params: { id: item.id } })}
               accessibilityLabel={`Ubah ${item.name}, ${rupiah(item.price)}`}
               style={styles.rowMain}>
-              <ProductThumb product={item} size={48} />
+              <ProductThumb product={item} size={52} />
               <View style={styles.flex}>
-                <T variant="label" numberOfLines={1}>
+                <T variant="title" numberOfLines={1}>
                   {item.name}
                 </T>
-                <T variant="small" color={colors.muted}>
+                <T variant="small" color={colors.muted} numberOfLines={1}>
                   {categoryById(item.categoryId).name} · {rupiah(item.price)}
                 </T>
               </View>
@@ -98,36 +101,27 @@ export default function ProdukScreen() {
         )}
       />
       <CartBar withInset={false} />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.bg },
-  head: { paddingHorizontal: space.lg, gap: space.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  search: { backgroundColor: '#FFFFFF' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   addNew: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
-    minHeight: 44,
-    paddingHorizontal: space.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
+    minHeight: 48,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: '#FFFFFF',
   },
   chips: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: space.lg,
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xl },
+  chip: { minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.full, ...glass },
+  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xxl + space.lg },
   gap: { height: space.sm },
   row: {
     flexDirection: 'row',
@@ -136,9 +130,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     paddingRight: space.lg,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    ...glass,
   },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

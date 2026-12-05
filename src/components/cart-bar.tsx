@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { Gradient, Icon, T, Tap } from '@/components/ui';
+import { colors, font, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
@@ -28,25 +28,31 @@ export function CartBar({ withInset = true }: { withInset?: boolean }) {
     <Animated.View
       style={[
         styles.wrap,
-        { paddingBottom: (withInset ? insets.bottom : 0) + space.md },
+        { paddingBottom: withInset ? insets.bottom + space.md : space.xxl },
         { opacity: slide, transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] },
       ]}>
       <Tap
         onPress={() => router.push('/keranjang')}
         accessibilityLabel={`Lihat keranjang, ${cartCount} barang, total ${rupiah(cartTotal)}`}
         style={styles.bar}>
-        <Icon name="cart-outline" size={22} color="#FFFFFF" />
-        <View style={styles.flex}>
-          <T variant="small" color="#FFFFFF">
-            {cartCount} barang di keranjang
+        <Gradient style={StyleSheet.absoluteFill} />
+        <View style={styles.count}>
+          <T variant="title" color={colors.ink} style={styles.countText}>
+            {cartCount}
           </T>
-          <T variant="title" color="#FFFFFF">
+        </View>
+        <View style={styles.flex}>
+          <T variant="small" color={colors.onInkMuted}>
+            barang di keranjang
+          </T>
+          <T variant="h2" color="#FFFFFF" numberOfLines={1}>
             {rupiah(cartTotal)}
           </T>
         </View>
-        <T variant="label" color="#FFFFFF">
-          Lihat Keranjang
+        <T variant="title" color="#FFFFFF">
+          Keranjang
         </T>
+        <Icon name="arrow-right" size={20} color="#FFFFFF" />
       </Tap>
     </Animated.View>
   );
@@ -54,14 +60,27 @@ export function CartBar({ withInset = true }: { withInset?: boolean }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  wrap: { paddingHorizontal: space.lg, paddingTop: space.sm, backgroundColor: colors.bg },
+  wrap: { paddingHorizontal: space.lg, paddingTop: space.sm },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    minHeight: 60,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryDark,
+    gap: space.sm,
+    minHeight: 68,
+    paddingLeft: space.md,
+    paddingRight: space.lg,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.ink,
   },
+  count: {
+    minWidth: 44,
+    height: 44,
+    paddingHorizontal: space.sm,
+    marginRight: space.xs,
+    borderRadius: radius.md,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { fontFamily: font.extrabold, fontSize: 18 },
 });

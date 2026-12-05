@@ -1,15 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, EmptyState, Icon, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { Button, EmptyState, Icon, Screen, Slab, T, Tap } from '@/components/ui';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { dayLabel, formatTime, rupiah } from '@/lib/format';
 import { useStore, type Transaction } from '@/lib/store';
 
 export default function TransaksiScreen() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { transactions } = useStore();
 
@@ -27,12 +25,15 @@ export default function TransaksiScreen() {
   }, [transactions]);
 
   return (
-    <View style={styles.root}>
-      <View style={[styles.head, { paddingTop: insets.top + space.md }]}>
-        <T variant="h1" accessibilityRole="header">
+    <Screen>
+      <Slab>
+        <T variant="h1" color="#FFFFFF" accessibilityRole="header">
           Transaksi
         </T>
-      </View>
+        <T variant="small" color={colors.onInkMuted}>
+          {transactions.length === 0 ? 'Belum ada yang tercatat' : `${transactions.length} transaksi tercatat di perangkat ini`}
+        </T>
+      </Slab>
       <SectionList
         sections={sections}
         keyExtractor={(t) => t.id}
@@ -43,12 +44,12 @@ export default function TransaksiScreen() {
             icon="receipt-text-outline"
             title="Belum ada transaksi"
             text="Transaksi yang selesai dibayar akan tercatat di sini."
-            action={<Button label="Buat Transaksi" icon="plus" onPress={() => router.push('/kategori')} />}
+            action={<Button label="Buat Transaksi" icon="plus" variant="accent" onPress={() => router.push('/kategori')} />}
           />
         }
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHead}>
-            <T variant="label" color={colors.muted}>
+            <T variant="h2" accessibilityRole="header">
               {section.title}
             </T>
             <T variant="label" color={colors.muted}>
@@ -65,36 +66,41 @@ export default function TransaksiScreen() {
               <Icon name={item.method === 'qris' ? 'qrcode' : 'cash'} size={22} color={colors.primary} />
             </View>
             <View style={styles.flex}>
-              <T variant="label">{item.number}</T>
-              <T variant="small" color={colors.muted}>
+              <T variant="title">{rupiah(item.total)}</T>
+              <T variant="small" color={colors.muted} numberOfLines={1}>
                 {formatTime(item.createdAt)} · {item.method === 'qris' ? 'QRIS' : 'Tunai'} ·{' '}
                 {item.items.reduce((n, i) => n + i.qty, 0)} barang
               </T>
             </View>
-            <T variant="title">{rupiah(item.total)}</T>
+            <T variant="small" color={colors.muted}>
+              {item.number}
+            </T>
           </Tap>
         )}
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.bg },
-  head: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xl },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: space.lg, paddingBottom: space.sm },
+  list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xxl + space.lg },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingTop: space.xl,
+    paddingBottom: space.md,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     padding: space.md,
+    paddingRight: space.lg,
     marginBottom: space.sm,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    ...glass,
   },
   rowIcon: {
     width: 44,

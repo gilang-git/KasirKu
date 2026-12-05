@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ConfirmDialog, EmptyState, Field, Header, Icon, ProductThumb, Screen, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { CATEGORIES } from '@/lib/catalog';
 import { parsePrice, rupiah } from '@/lib/format';
 import { pickImageFromLibrary } from '@/lib/pick-image';
@@ -62,8 +62,8 @@ export default function ProdukFormScreen() {
             <ProductThumb product={{ name: name || 'produk', categoryId, icon: existing?.icon, image }} size={72} />
             <View style={styles.photoActions}>
               <Tap onPress={pickPhoto} accessibilityLabel={image ? 'Ganti foto produk' : 'Pilih foto produk'} style={styles.photoButton}>
-                <Icon name="image-plus-outline" size={18} color={colors.primaryDark} />
-                <T variant="label" color={colors.primaryDark}>
+                <Icon name="image-plus-outline" size={18} color={colors.ink} />
+                <T variant="label" color={colors.ink}>
                   {image ? 'Ganti Foto' : 'Pilih Foto'}
                 </T>
               </Tap>
@@ -78,12 +78,12 @@ export default function ProdukFormScreen() {
           </View>
 
           <View style={styles.group}>
-            <T variant="label">Nama Produk</T>
+            <T variant="title">Nama Produk</T>
             <Field placeholder="Contoh: Indomie Goreng" value={name} onChangeText={(v) => (setName(v), setError(''))} maxLength={40} />
           </View>
 
           <View style={styles.group}>
-            <T variant="label">Harga Jual</T>
+            <T variant="title">Harga Jual</T>
             <Field
               placeholder="Contoh: 2500"
               value={price}
@@ -94,7 +94,7 @@ export default function ProdukFormScreen() {
           </View>
 
           <View style={styles.group}>
-            <T variant="label">Kategori</T>
+            <T variant="title">Kategori</T>
             <View style={styles.chips} accessibilityRole="radiogroup">
               {CATEGORIES.map((c) => {
                 const active = c.id === categoryId;
@@ -159,10 +159,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
     minHeight: 44,
     paddingHorizontal: space.md,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    ...glass,
   },
   group: { gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
@@ -172,11 +170,9 @@ const styles = StyleSheet.create({
     gap: space.xs,
     minHeight: 44,
     paddingHorizontal: space.md,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.full,
+    ...glass,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   footer: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md },
 });

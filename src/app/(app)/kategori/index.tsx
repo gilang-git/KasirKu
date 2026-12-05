@@ -4,37 +4,42 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CartBar } from '@/components/cart-bar';
 import { Header, Icon, Screen, T, Tap } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { CATEGORIES } from '@/lib/catalog';
 import { useStore } from '@/lib/store';
 
 export default function KategoriScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { cartCount } = useStore();
+  const { cartCount, products } = useStore();
 
   return (
     <Screen>
-      <Header title="Kategori" />
+      <Header title="Pilih Kategori" />
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: (cartCount ? 0 : insets.bottom) + space.lg }]}>
-        {CATEGORIES.map((category) => (
-          <Tap
-            key={category.id}
-            onPress={() => router.push({ pathname: '/kategori/[id]', params: { id: category.id } })}
-            accessibilityLabel={`${category.name}. ${category.hint}`}
-            style={styles.row}>
-            <View style={[styles.icon, { backgroundColor: category.bg }]}>
-              <Icon name={category.icon} size={28} color={category.fg} />
-            </View>
-            <View style={styles.flex}>
-              <T variant="title">{category.name}</T>
-              <T variant="small" color={colors.muted}>
-                {category.hint}
-              </T>
-            </View>
-            <Icon name="chevron-right" size={22} color={colors.muted} />
-          </Tap>
-        ))}
+        {CATEGORIES.map((category) => {
+          const count = products.filter((p) => p.categoryId === category.id).length;
+          return (
+            <Tap
+              key={category.id}
+              onPress={() => router.push({ pathname: '/kategori/[id]', params: { id: category.id } })}
+              accessibilityLabel={`${category.name}, ${count} produk. ${category.hint}`}
+              style={styles.row}>
+              <View style={[styles.icon, { backgroundColor: category.bg }]}>
+                <Icon name={category.icon} size={28} color={category.fg} />
+              </View>
+              <View style={styles.flex}>
+                <T variant="h2">{category.name}</T>
+                <T variant="small" color={colors.muted} numberOfLines={1}>
+                  {category.hint}
+                </T>
+              </View>
+              <View style={styles.count}>
+                <T variant="title">{count}</T>
+              </View>
+            </Tap>
+          );
+        })}
       </ScrollView>
       <CartBar />
     </Screen>
@@ -43,16 +48,16 @@ export default function KategoriScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { paddingHorizontal: space.lg, paddingTop: space.xs, gap: space.md },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.lg,
-    padding: space.md,
+  list: { paddingHorizontal: space.lg, gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 88, padding: space.lg, borderRadius: radius.lg, ...glass },
+  icon: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  count: {
+    minWidth: 40,
+    height: 40,
+    paddingHorizontal: space.sm,
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.fill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  icon: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

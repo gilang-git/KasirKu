@@ -58,7 +58,7 @@ export default function PratinjauScreen() {
           </T>
         )}
         <Button label="Ambil Ulang" icon="camera-retake-outline" variant="outline" onPress={() => router.back()} disabled={saving} />
-        <Button label="Simpan Foto" icon="content-save-outline" onPress={save} loading={saving} />
+        <Button label="Simpan Foto" icon="content-save-outline" variant="accent" onPress={save} loading={saving} />
       </View>
     </Screen>
   );
@@ -66,6 +66,6 @@ export default function PratinjauScreen() {
 
 const styles = StyleSheet.create({
   photoWrap: { flex: 1, paddingHorizontal: space.lg },
-  photo: { flex: 1, borderRadius: radius.md, backgroundColor: colors.border },
+  photo: { flex: 1, borderRadius: radius.lg, backgroundColor: colors.border },
   footer: { paddingHorizontal: space.lg, paddingTop: space.lg, gap: space.md },
 });

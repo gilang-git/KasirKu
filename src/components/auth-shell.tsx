@@ -1,43 +1,52 @@
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/brand';
-import { T } from '@/components/ui';
+import { Gradient, Screen, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 
-export function AuthShell({ subtitle, children }: { subtitle: string; children: ReactNode }) {
+export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={styles.root}>
-      <View style={[styles.wave, styles.waveTop]} />
-      <View style={[styles.wave, styles.waveBottomBack]} />
-      <View style={[styles.wave, styles.waveBottom]} />
+    <Screen>
+      <StatusBar style="light" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.content, { paddingTop: insets.top + 64, paddingBottom: insets.bottom + space.xxl }]}>
-          <View style={styles.brand}>
-            <LogoMark size={76} />
-            <T variant="display" color={colors.primary} accessibilityRole="header">
-              KasirKu
-            </T>
-            <T color={colors.muted}>{subtitle}</T>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
+          <View style={[styles.slab, { paddingTop: insets.top + space.xxl }]}>
+            <Gradient style={StyleSheet.absoluteFill} />
+            <View style={styles.brand}>
+              <LogoMark size={44} inverted />
+              <T variant="title" color="#FFFFFF">
+                KasirKu
+              </T>
+            </View>
+            <View>
+              <T variant="display" color="#FFFFFF" accessibilityRole="header">
+                {title}
+              </T>
+              <T color={colors.onInkMuted}>{subtitle}</T>
+            </View>
           </View>
-          {children}
+          <View style={styles.form}>{children}</View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  root: { flex: 1, backgroundColor: colors.surface, overflow: 'hidden' },
-  wave: { position: 'absolute', borderRadius: radius.full, backgroundColor: colors.primarySoft },
-  waveTop: { width: 420, height: 420, top: -290, left: -170 },
-  waveBottomBack: { width: 720, height: 720, bottom: -570, right: -280, backgroundColor: colors.primaryTint },
-  waveBottom: { width: 620, height: 620, bottom: -520, left: -300 },
-  content: { flexGrow: 1, paddingHorizontal: space.xxl, gap: space.xxl },
-  brand: { alignItems: 'center', gap: space.xs },
+  content: { flexGrow: 1, gap: space.xxl },
+  slab: {
+    paddingHorizontal: space.xl,
+    paddingBottom: space.xxl,
+    gap: space.xxl + space.xl,
+    overflow: 'hidden',
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+  },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  form: { paddingHorizontal: space.xl },
 });

@@ -1,17 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Animated, Platform, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionSummary } from '@/components/transaction-summary';
-import { Button, EmptyState, Icon, Screen, T } from '@/components/ui';
+import { Button, EmptyState, Gradient, Icon, Money, Screen, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
-import { rupiah } from '@/lib/format';
 import { goHome } from '@/lib/nav';
 import { useStore } from '@/lib/store';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
-
-const RAYS = [-62, -28, 28, 62].map((deg, i) => ({ deg, color: i % 2 ? colors.primary : colors.accent }));
 
 export default function SuksesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,6 +36,7 @@ export default function SuksesScreen() {
   if (!transaction)
     return (
       <Screen style={{ paddingTop: insets.top }}>
+        <StatusBar style="dark" />
         <EmptyState
           icon="receipt-text-outline"
           title="Transaksi tidak ditemukan"
@@ -49,25 +48,23 @@ export default function SuksesScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 48 }]}>
-        <View style={styles.burst}>
-          {RAYS.map((ray) => (
-            <Animated.View
-              key={ray.deg}
-              style={[styles.ray, { backgroundColor: ray.color, opacity: pop, transform: [{ rotate: `${ray.deg}deg` }, { translateY: -58 }] }]}
-            />
-          ))}
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={[styles.slab, { paddingTop: insets.top + space.xxl }]}>
+          <Gradient style={StyleSheet.absoluteFill} />
           <Animated.View style={[styles.check, { transform: [{ scale: pop }] }]}>
-            <Icon name="check" size={44} color="#FFFFFF" />
+            <Icon name="check-bold" size={34} color={colors.primary} />
           </Animated.View>
+          <View style={styles.headline} accessibilityLiveRegion="polite">
+            <T variant="h2" color="#FFFFFF" accessibilityRole="header">
+              Pembayaran diterima
+            </T>
+            <Money value={transaction.total} size="xl" color="#FFFFFF" />
+          </View>
         </View>
-        <View style={styles.headline} accessibilityLiveRegion="polite">
-          <T variant="h2" accessibilityRole="header">
-            Transaksi Berhasil!
-          </T>
-          <T variant="display">{rupiah(transaction.total)}</T>
+        <View style={styles.summary}>
+          <TransactionSummary transaction={transaction} />
         </View>
-        <TransactionSummary transaction={transaction} />
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
         <Button label="Kembali ke Beranda" onPress={() => goHome(router)} />
@@ -77,10 +74,17 @@ export default function SuksesScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.xl },
-  burst: { width: 150, height: 110, alignItems: 'center', justifyContent: 'flex-end' },
-  ray: { position: 'absolute', bottom: 34, width: 5, height: 14, borderRadius: radius.full },
-  check: { width: 76, height: 76, borderRadius: radius.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  headline: { alignItems: 'center', gap: space.xs },
+  content: { flexGrow: 1, paddingBottom: space.lg, gap: space.lg },
+  slab: {
+    paddingHorizontal: space.xl,
+    paddingBottom: space.xxl,
+    gap: space.xl,
+    overflow: 'hidden',
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+  },
+  check: { width: 64, height: 64, borderRadius: radius.lg, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  headline: { gap: space.xs },
+  summary: { paddingHorizontal: space.lg },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md },
 });

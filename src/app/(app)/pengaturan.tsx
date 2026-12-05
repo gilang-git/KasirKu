@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ConfirmDialog, Field, Header, Screen, T } from '@/components/ui';
-import { colors, radius, space } from '@/constants/theme';
+import { colors, glass, radius, space } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
 export default function PengaturanScreen() {
@@ -19,7 +19,7 @@ export default function PengaturanScreen() {
       <Header title="Pengaturan" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
         <View style={styles.card}>
-          <T variant="title" accessibilityRole="header">
+          <T variant="h2" accessibilityRole="header">
             Nama Toko
           </T>
           <Field
@@ -46,7 +46,7 @@ export default function PengaturanScreen() {
         </View>
 
         <View style={styles.card}>
-          <T variant="title" accessibilityRole="header">
+          <T variant="h2" accessibilityRole="header">
             Riwayat Transaksi
           </T>
           <T color={colors.muted}>
@@ -81,5 +81,5 @@ export default function PengaturanScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, gap: space.md },
-  card: { padding: space.lg, gap: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...glass },
 });

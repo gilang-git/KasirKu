@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     minHeight: 44,
     paddingHorizontal: space.lg,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     backgroundColor: '#262D29',
   },
   message: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, paddingHorizontal: space.xxl },

@@ -28,7 +28,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <AuthShell subtitle="Masuk untuk melanjutkan">
+    <AuthShell title="Masuk" subtitle="Lanjutkan berjualan dengan akun kasir Anda.">
       <View style={styles.form}>
         <Field
           icon="account-outline"
@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   eye: { marginRight: -space.md },
   submit: { marginTop: space.sm },
   switch: { textAlign: 'center', marginTop: space.sm },
-  link: { color: colors.primary, fontFamily: font.bold, paddingVertical: space.md },
+  link: { color: colors.primaryDark, fontFamily: font.bold, paddingVertical: space.md },
 });
