@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ConfirmDialog, EmptyState, Field, Header, Icon, ProductThumb, Screen, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { CATEGORIES } from '@/lib/catalog';
 import { parsePrice, rupiah } from '@/lib/format';
 import { pickImageFromLibrary } from '@/lib/pick-image';
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: space.md,
     borderRadius: radius.md,
-    ...glass,
+    ...panel,
   },
   group: { gap: space.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: space.md,
     borderRadius: radius.full,
-    ...glass,
+    ...panel,
   },
   chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   footer: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingTop: space.md },

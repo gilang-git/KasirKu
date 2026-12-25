@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CartBar } from '@/components/cart-bar';
 import { Header, Icon, Screen, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { CATEGORIES } from '@/lib/catalog';
 import { useStore } from '@/lib/store';
 
@@ -49,14 +49,14 @@ export default function KategoriScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { paddingHorizontal: space.lg, gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 88, padding: space.lg, borderRadius: radius.lg, ...glass },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 88, padding: space.lg, borderRadius: radius.lg, ...panel },
   icon: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   count: {
     minWidth: 40,
     height: 40,
     paddingHorizontal: space.sm,
     borderRadius: radius.md,
-    backgroundColor: colors.fill,
+    backgroundColor: colors.surfaceSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },

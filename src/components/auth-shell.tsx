@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark } from '@/components/brand';
-import { Gradient, Screen, T } from '@/components/ui';
+import { BrandSurface, Screen, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -15,7 +15,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xxl }]}>
           <View style={[styles.slab, { paddingTop: insets.top + space.xxl }]}>
-            <Gradient style={StyleSheet.absoluteFill} />
+            <BrandSurface style={StyleSheet.absoluteFill} />
             <View style={styles.brand}>
               <LogoMark size={44} inverted />
               <T variant="title" color="#FFFFFF">
@@ -38,11 +38,11 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { flexGrow: 1, gap: space.xxl },
+  content: { flexGrow: 1, gap: space.lg, justifyContent: 'center' },
   slab: {
     paddingHorizontal: space.xl,
-    paddingBottom: space.xxl,
-    gap: space.xxl + space.xl,
+    paddingBottom: space.xl,
+    gap: space.lg,
     overflow: 'hidden',
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,

@@ -1,14 +1,16 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { SEED_PRODUCTS, type Product } from './catalog';
+import type { BackupData } from './backup';
+import * as db from './db';
 import { isSameDay } from './format';
 import { notifyTransaction } from './notifications';
 import { removePhoto } from './proof-storage';
 
-export type User = { id: string; name: string; username: string };
-type Account = User & { salt: string; hash: string };
+export type Role = 'admin' | 'kasir';
+export type User = { id: string; name: string; username: string; role: Role };
+export type Account = User & { salt: string; hash: string };
 
 export type CartItem = { productId: string; qty: number };
 export type CartLine = { product: Product; qty: number; subtotal: number };
@@ -26,7 +28,7 @@ export type Transaction = {
   cashier: string;
 };
 
-type Settings = { storeName: string; trxCounter: number };
+export type Settings = { storeName: string; trxCounter: number };
 type AuthResult = { ok: true } | { ok: false; error: string };
 
 type Store = {
@@ -35,8 +37,12 @@ type Store = {
   reload: () => void;
   saveFailed: boolean;
   user: User | null;
-  login: (username: string, password: string) => Promise<AuthResult>;
+  users: User[];
+  login: (username: string, password: string, role?: Role) => Promise<AuthResult>;
   register: (name: string, username: string, password: string) => Promise<AuthResult>;
+  addUser: (input: { name: string; username: string; password: string; role: Role }) => Promise<AuthResult>;
+  setUserRole: (id: string, role: Role) => AuthResult;
+  deleteUser: (id: string) => AuthResult;
   logout: () => void;
   settings: Settings;
   setStoreName: (name: string) => void;
@@ -57,16 +63,9 @@ type Store = {
   clearTransactions: () => void;
   draftProof: string | null;
   setDraftProof: (uri: string | null) => void;
+  exportBackup: () => BackupData;
+  restoreBackup: (data: BackupData) => void;
 };
-
-const KEYS = {
-  accounts: 'kasirku/accounts',
-  session: 'kasirku/session',
-  products: 'kasirku/products',
-  cart: 'kasirku/cart',
-  transactions: 'kasirku/transactions',
-  settings: 'kasirku/settings',
-} as const;
 
 const DEFAULT_SETTINGS: Settings = { storeName: 'Toko Saya', trxCounter: 0 };
 
@@ -92,18 +91,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    AsyncStorage.multiGet(Object.values(KEYS))
-      .then((pairs) => {
+    db.loadSnapshot()
+      .then((data) => {
         if (cancelled) return;
-        const data = Object.fromEntries(pairs.map(([k, v]) => [k, v ? JSON.parse(v) : null]));
-        const savedAccounts: Account[] = data[KEYS.accounts] ?? [];
-        setAccounts(savedAccounts);
-        const session = savedAccounts.find((a) => a.id === data[KEYS.session]);
-        setUser(session ? { id: session.id, name: session.name, username: session.username } : null);
-        setProducts(data[KEYS.products] ?? SEED_PRODUCTS);
-        setCart(data[KEYS.cart] ?? []);
-        setTransactions(data[KEYS.transactions] ?? []);
-        setSettings({ ...DEFAULT_SETTINGS, ...data[KEYS.settings] });
+        setAccounts(data.accounts);
+        const session = data.accounts.find((a) => a.id === data.sessionId);
+        setUser(session ? { id: session.id, name: session.name, username: session.username, role: session.role } : null);
+        setProducts(data.products);
+        setCart(data.cart);
+        setTransactions(data.transactions);
+        setSettings(data.settings);
         setReady(true);
       })
       .catch(() => !cancelled && setLoadError(true));
@@ -112,57 +109,133 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [attempt]);
 
-  const persist = useCallback((key: string, value: unknown) => {
-    const write = value === null ? AsyncStorage.removeItem(key) : AsyncStorage.setItem(key, JSON.stringify(value));
+  const track = useCallback((write: Promise<void>) => {
     write.then(() => setSaveFailed(false)).catch(() => setSaveFailed(true));
   }, []);
 
   useEffect(() => {
-    if (ready) persist(KEYS.products, products);
-  }, [ready, products, persist]);
+    if (ready) track(db.saveProducts(products));
+  }, [ready, products, track]);
   useEffect(() => {
-    if (ready) persist(KEYS.cart, cart);
-  }, [ready, cart, persist]);
+    if (ready) track(db.saveCart(cart));
+  }, [ready, cart, track]);
   useEffect(() => {
-    if (ready) persist(KEYS.transactions, transactions);
-  }, [ready, transactions, persist]);
+    if (ready) track(db.saveTransactions(transactions));
+  }, [ready, transactions, track]);
   useEffect(() => {
-    if (ready) persist(KEYS.settings, settings);
-  }, [ready, settings, persist]);
+    if (ready) track(db.saveSettings(settings));
+  }, [ready, settings, track]);
 
   const login = useCallback<Store['login']>(
-    async (username, password) => {
+    async (username, password, role) => {
       const account = accounts.find((a) => a.username === normalize(username));
       if (!account || (await hashPassword(account.salt, password)) !== account.hash)
         return { ok: false, error: 'Nomor telepon/username atau password salah.' };
-      persist(KEYS.session, account.id);
-      setUser({ id: account.id, name: account.name, username: account.username });
+      if (role && account.role !== role)
+        return {
+          ok: false,
+          error: role === 'admin' ? 'Akun ini bukan akun admin.' : 'Akun ini bukan akun user/kasir.',
+        };
+      track(db.saveSession(account.id));
+      setUser({ id: account.id, name: account.name, username: account.username, role: account.role });
       return { ok: true };
     },
-    [accounts, persist],
+    [accounts, track],
+  );
+
+  const validateNewUser = useCallback(
+    (name: string, username: string, password: string): string | null => {
+      if (!name.trim()) return 'Isi nama pengguna dulu.';
+      if (normalize(username).length < 3) return 'Nomor telepon/username minimal 3 karakter.';
+      if (password.length < 6) return 'Password minimal 6 karakter.';
+      if (accounts.some((a) => a.username === normalize(username))) return 'Nomor telepon/username ini sudah terdaftar.';
+      return null;
+    },
+    [accounts],
   );
 
   const register = useCallback<Store['register']>(
     async (name, username, password) => {
-      const handle = normalize(username);
-      if (accounts.some((a) => a.username === handle))
-        return { ok: false, error: 'Nomor telepon/username ini sudah terdaftar. Silakan masuk.' };
+      const error = validateNewUser(name, username, password);
+      if (error) return { ok: false, error };
       const salt = newId();
-      const account: Account = { id: newId(), name: name.trim(), username: handle, salt, hash: await hashPassword(salt, password) };
+      const account: Account = {
+        id: newId(),
+        name: name.trim(),
+        username: normalize(username),
+        role: accounts.length === 0 ? 'admin' : 'kasir',
+        salt,
+        hash: await hashPassword(salt, password),
+      };
       const next = [...accounts, account];
       setAccounts(next);
-      persist(KEYS.accounts, next);
-      persist(KEYS.session, account.id);
-      setUser({ id: account.id, name: account.name, username: account.username });
+      track(db.insertAccount(account));
+      track(db.saveSession(account.id));
+      setUser({ id: account.id, name: account.name, username: account.username, role: account.role });
       return { ok: true };
     },
-    [accounts, persist],
+    [validateNewUser, accounts, track],
+  );
+
+  const addUser = useCallback<Store['addUser']>(
+    async ({ name, username, password, role }) => {
+      if (user?.role !== 'admin') return { ok: false, error: 'Hanya admin yang bisa menambah pengguna.' };
+      const error = validateNewUser(name, username, password);
+      if (error) return { ok: false, error };
+      const salt = newId();
+      const account: Account = {
+        id: newId(),
+        name: name.trim(),
+        username: normalize(username),
+        role,
+        salt,
+        hash: await hashPassword(salt, password),
+      };
+      const next = [...accounts, account];
+      setAccounts(next);
+      track(db.insertAccount(account));
+      return { ok: true };
+    },
+    [validateNewUser, accounts, track, user],
+  );
+
+  const setUserRole = useCallback<Store['setUserRole']>(
+    (id, role) => {
+      if (user?.role !== 'admin') return { ok: false, error: 'Hanya admin yang bisa mengubah peran pengguna.' };
+      const target = accounts.find((a) => a.id === id);
+      if (!target) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+      if (target.role === role) return { ok: true };
+      if (target.role === 'admin' && role === 'kasir' && accounts.filter((a) => a.role === 'admin').length <= 1)
+        return { ok: false, error: 'Toko harus punya minimal satu admin. Jadikan pengguna lain admin dulu.' };
+      const next = accounts.map((a) => (a.id === id ? { ...a, role } : a));
+      setAccounts(next);
+      track(db.updateUserRole(id, role));
+      if (user?.id === id) setUser({ ...user, role });
+      return { ok: true };
+    },
+    [accounts, track, user],
+  );
+
+  const deleteUser = useCallback<Store['deleteUser']>(
+    (id) => {
+      if (user?.role !== 'admin') return { ok: false, error: 'Hanya admin yang bisa menghapus pengguna.' };
+      const target = accounts.find((a) => a.id === id);
+      if (!target) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+      if (user?.id === id) return { ok: false, error: 'Anda tidak bisa menghapus akun yang sedang dipakai.' };
+      if (target.role === 'admin' && accounts.filter((a) => a.role === 'admin').length <= 1)
+        return { ok: false, error: 'Toko harus punya minimal satu admin.' };
+      const next = accounts.filter((a) => a.id !== id);
+      setAccounts(next);
+      track(db.deleteAccountRow(id));
+      return { ok: true };
+    },
+    [accounts, track, user],
   );
 
   const logout = useCallback(() => {
-    persist(KEYS.session, null);
+    track(db.saveSession(null));
     setUser(null);
-  }, [persist]);
+  }, [track]);
 
   const setStoreName = useCallback((storeName: string) => setSettings((s) => ({ ...s, storeName })), []);
 
@@ -239,6 +312,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const exportBackup = useCallback<Store['exportBackup']>(
+    () => ({
+      app: 'kasirku',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings,
+      products,
+      transactions,
+    }),
+    [settings, products, transactions],
+  );
+
+  const restoreBackup = useCallback<Store['restoreBackup']>(
+    (data) => {
+      const keptProofs = new Set(data.transactions.map((t) => t.proofUri).filter(Boolean));
+      transactions.forEach((t) => {
+        if (t.proofUri && !keptProofs.has(t.proofUri)) removePhoto(t.proofUri);
+      });
+      const maxNumber = data.transactions.reduce((max, t) => {
+        const match = /^TRX-(\d+)$/.exec(t.number);
+        return match ? Math.max(max, Number(match[1])) : max;
+      }, 0);
+      setProducts(data.products);
+      setTransactions(data.transactions);
+      setSettings({ ...data.settings, trxCounter: Math.max(data.settings.trxCounter, maxNumber) });
+      setCart([]);
+      setDraftProof(null);
+    },
+    [transactions],
+  );
+
+  const users = useMemo<User[]>(
+    () => accounts.map(({ id, name, username, role }) => ({ id, name, username, role })),
+    [accounts],
+  );
+
   const todayTotal = useMemo(() => {
     const now = new Date();
     return transactions.reduce((sum, t) => (isSameDay(new Date(t.createdAt), now) ? sum + t.total : sum), 0);
@@ -255,8 +364,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reload,
     saveFailed,
     user,
+    users,
     login,
     register,
+    addUser,
+    setUserRole,
+    deleteUser,
     logout,
     settings,
     setStoreName,
@@ -277,6 +390,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearTransactions,
     draftProof,
     setDraftProof,
+    exportBackup,
+    restoreBackup,
   };
 
   return <StoreContext value={value}>{children}</StoreContext>;

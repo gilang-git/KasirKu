@@ -8,9 +8,12 @@
     "scheme": "kasirku",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.gilang.kasirku",
+      "appleTeamId": "DGU6925P5R",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.gilang.kasirku",
       "adaptiveIcon": {
         "backgroundColor": "#0F7A52",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -53,7 +56,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -18,7 +18,7 @@ export default function AppLayout() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="kamera" options={{ animation: 'slide_from_bottom', contentStyle: { backgroundColor: colors.camera } }} />
+      <Stack.Screen name="kamera" options={{ animation: 'slide_from_bottom', contentStyle: { backgroundColor: colors.media } }} />
       <Stack.Screen name="sukses" options={{ animation: 'fade', gestureEnabled: false }} />
     </Stack>
   );

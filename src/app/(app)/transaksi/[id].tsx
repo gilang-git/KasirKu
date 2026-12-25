@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionSummary } from '@/components/transaction-summary';
-import { EmptyState, Gradient, Header, Money, Screen, T } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { EmptyState, BrandSurface, Header, Money, Screen, T } from '@/components/ui';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
 
@@ -22,7 +22,7 @@ export default function TransaksiDetailScreen() {
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
           <View style={styles.total}>
-            <Gradient style={StyleSheet.absoluteFill} />
+            <BrandSurface style={StyleSheet.absoluteFill} />
             <T variant="label" color={colors.onInkMuted}>
               Total dibayar
             </T>
@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: space.lg, gap: space.md },
   total: { padding: space.xl, gap: space.xs, borderRadius: radius.lg, overflow: 'hidden' },
-  card: { padding: space.lg, gap: space.md, borderRadius: radius.md, ...glass },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.md, ...panel },
   item: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

@@ -5,7 +5,7 @@ import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { CartBar } from '@/components/cart-bar';
 import { AddButton } from '@/components/product-card';
 import { Button, EmptyState, Field, Icon, ProductThumb, Screen, Slab, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { CATEGORIES, categoryById } from '@/lib/catalog';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   chips: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm },
-  chip: { minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.full, ...glass },
+  chip: { minHeight: 44, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.full, ...panel },
   chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.xxl + space.lg },
   gap: { height: space.sm },
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     paddingRight: space.lg,
     borderRadius: radius.md,
-    ...glass,
+    ...panel,
   },
   rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

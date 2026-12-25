@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PhotoViewer, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { formatDateTime } from '@/lib/format';
 import type { Transaction } from '@/lib/store';
 
@@ -40,10 +40,10 @@ export function TransactionSummary({ transaction }: { transaction: Transaction }
 }
 
 const styles = StyleSheet.create({
-  card: { alignSelf: 'stretch', padding: space.lg, gap: space.md, borderRadius: radius.md, ...glass },
+  card: { alignSelf: 'stretch', padding: space.lg, gap: space.md, borderRadius: radius.md, ...panel },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md },
   proof: { gap: space.sm, paddingTop: space.md, borderTopWidth: 1, borderTopColor: colors.border },
   proofRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   thumb: { width: 56, height: 72, borderRadius: radius.sm, backgroundColor: colors.border },
-  view: { minHeight: 48, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.fill },
+  view: { minHeight: 48, paddingHorizontal: space.lg, justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.surfaceSoft },
 });

@@ -5,8 +5,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AreaChart, Donut, Legend, MiniBars } from '@/components/charts';
-import { Gradient, Icon, IconButton, Money, Screen, T, Tap } from '@/components/ui';
-import { colors, font, glass, radius, space } from '@/constants/theme';
+import { BrandSurface, Icon, IconButton, Money, Screen, T, Tap } from '@/components/ui';
+import { colors, font, panel, radius, space } from '@/constants/theme';
 import { CATEGORIES, type IconName } from '@/lib/catalog';
 import { formatDateTime, formatTime, rupiah } from '@/lib/format';
 import { dailySeries } from '@/lib/stats';
@@ -47,11 +47,11 @@ export default function BerandaScreen() {
       {focused && <StatusBar style="dark" />}
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg }]}>
         <View style={styles.topBar}>
-          <Gradient style={styles.avatar}>
+          <BrandSurface style={styles.avatar}>
             <T variant="title" color="#FFFFFF">
               {initials}
             </T>
-          </Gradient>
+          </BrandSurface>
           <View style={styles.flex}>
             <T variant="small" color={colors.muted} numberOfLines={1}>
               Selamat datang di {settings.storeName},
@@ -67,7 +67,7 @@ export default function BerandaScreen() {
           onPress={() => router.push('/laporan')}
           accessibilityLabel={`Penjualan hari ini ${rupiah(today.total)}, ${today.count} transaksi. Buka laporan`}
           style={styles.hero}>
-          <Gradient style={StyleSheet.absoluteFill} />
+          <BrandSurface style={StyleSheet.absoluteFill} />
           <View style={styles.heroHead}>
             <T variant="label" color={colors.onInkMuted} style={styles.flex}>
               Penjualan hari ini
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl + space.lg, gap: space.md },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xs },
   avatar: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  bell: { borderRadius: radius.md, ...glass },
+  bell: { borderRadius: radius.md, ...panel },
   hero: { padding: space.xl, gap: space.md, borderRadius: radius.lg, overflow: 'hidden' },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   change: {
@@ -310,19 +310,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 2,
     borderRadius: radius.sm,
-    backgroundColor: colors.inkSoft,
+    backgroundColor: colors.inkRaised,
   },
   heroBody: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   stats: { flexDirection: 'row', gap: space.md },
-  stat: { flex: 1, padding: space.lg, gap: space.sm, borderRadius: radius.lg, ...glass },
+  stat: { flex: 1, padding: space.lg, gap: space.sm, borderRadius: radius.lg, ...panel },
   statBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...glass },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...panel },
   cardHead: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },
   figure: { alignItems: 'flex-end' },
   chartEmpty: { paddingVertical: space.xl },
   menu: { flexDirection: 'row', marginHorizontal: -space.sm, marginVertical: space.xs },
   menuItem: { flex: 1, alignItems: 'center', gap: space.sm },
-  menuIcon: { width: 56, height: 56, borderRadius: radius.md, ...glass, alignItems: 'center', justifyContent: 'center' },
+  menuIcon: { width: 56, height: 56, borderRadius: radius.md, ...panel, alignItems: 'center', justifyContent: 'center' },
   menuLabel: { fontFamily: font.semibold, fontSize: 11 },
   count: {
     position: 'absolute',
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     minHeight: 68,
     padding: space.md,
     borderRadius: radius.md,
-    ...glass,
+    ...panel,
   },
   tileIcon: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(19, 26, 53, 0.5)' },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    backgroundColor: colors.sheet,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingHorizontal: space.lg,

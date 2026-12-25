@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AreaChart, Donut, Legend } from '@/components/charts';
-import { EmptyState, Gradient, Header, Money, Screen, T, Tap } from '@/components/ui';
-import { colors, font, glass, radius, space } from '@/constants/theme';
+import { EmptyState, BrandSurface, Header, Money, Screen, T, Tap } from '@/components/ui';
+import { colors, font, panel, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { dailySeries } from '@/lib/stats';
 import { useStore } from '@/lib/store';
@@ -73,7 +73,7 @@ export default function LaporanScreen() {
       ) : (
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}>
           <View style={styles.hero}>
-            <Gradient style={StyleSheet.absoluteFill} />
+            <BrandSurface style={StyleSheet.absoluteFill} />
             <T variant="label" color={colors.onInkMuted}>
               Total penjualan
             </T>
@@ -156,7 +156,7 @@ export default function LaporanScreen() {
             </T>
             {report.top.map((item, i) => (
               <View key={item.name} style={styles.topItem}>
-                <T style={styles.rank} color={i === 0 ? colors.primary : colors.faint}>
+                <T style={styles.rank} color={i === 0 ? colors.primary : colors.subtle}>
                   {i + 1}
                 </T>
                 <View style={styles.topBody}>
@@ -191,15 +191,15 @@ const styles = StyleSheet.create({
     marginBottom: space.md,
     padding: space.xs,
     borderRadius: radius.md,
-    ...glass,
+    ...panel,
   },
   period: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   periodActive: { backgroundColor: colors.ink },
   content: { paddingHorizontal: space.lg, gap: space.md },
   hero: { padding: space.xl, borderRadius: radius.lg, overflow: 'hidden', gap: space.xs },
   stats: { flexDirection: 'row', gap: space.sm, marginTop: space.lg },
-  stat: { flex: 1, padding: space.md, borderRadius: radius.md, backgroundColor: colors.inkSoft, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)' },
-  card: { padding: space.lg, gap: space.lg, borderRadius: radius.lg, ...glass },
+  stat: { flex: 1, padding: space.md, borderRadius: radius.md, backgroundColor: colors.inkRaised, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)' },
+  card: { padding: space.lg, gap: space.lg, borderRadius: radius.lg, ...panel },
   chartHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
   legend: { flex: 1, gap: 2 },
@@ -209,6 +209,6 @@ const styles = StyleSheet.create({
   rank: { width: 26, fontFamily: font.extrabold, fontSize: 28, lineHeight: 32 },
   topBody: { flex: 1, gap: space.xs },
   topHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  track: { height: 8, borderRadius: radius.full, backgroundColor: colors.fill },
+  track: { height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceSoft },
   fill: { height: '100%', borderRadius: radius.full, backgroundColor: colors.primary },
 });

@@ -9,7 +9,7 @@ import { useStore } from '@/lib/store';
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const { ready, user, register } = useStore();
+  const { ready, user, register, users } = useStore();
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -33,7 +33,9 @@ export default function RegisterScreen() {
   const clear = (set: (v: string) => void) => (v: string) => (set(v), setError(''));
 
   return (
-    <AuthShell title="Daftar" subtitle="Buat akun kasir baru di perangkat ini.">
+    <AuthShell
+      title="Daftar"
+      subtitle={users.length === 0 ? 'Buat akun admin pertama untuk mengelola toko.' : 'Buat akun kasir baru di perangkat ini.'}>
       <View style={styles.form}>
         <Field icon="store-outline" placeholder="Nama Anda" value={name} onChangeText={clear(setName)} autoComplete="name" returnKeyType="next" />
         <Field

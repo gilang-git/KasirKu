@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 
 import { Button, EmptyState, Icon, Screen, Slab, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { dayLabel, formatTime, rupiah } from '@/lib/format';
 import { useStore, type Transaction } from '@/lib/store';
 
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     paddingRight: space.lg,
     marginBottom: space.sm,
     borderRadius: radius.md,
-    ...glass,
+    ...panel,
   },
   rowIcon: {
     width: 44,

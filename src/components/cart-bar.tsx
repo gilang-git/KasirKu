@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Gradient, Icon, T, Tap } from '@/components/ui';
+import { BrandSurface, Icon, T, Tap } from '@/components/ui';
 import { colors, font, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
@@ -35,7 +35,7 @@ export function CartBar({ withInset = true }: { withInset?: boolean }) {
         onPress={() => router.push('/keranjang')}
         accessibilityLabel={`Lihat keranjang, ${cartCount} barang, total ${rupiah(cartTotal)}`}
         style={styles.bar}>
-        <Gradient style={StyleSheet.absoluteFill} />
+        <BrandSurface style={StyleSheet.absoluteFill} />
         <View style={styles.count}>
           <T variant="title" color={colors.ink} style={styles.countText}>
             {cartCount}

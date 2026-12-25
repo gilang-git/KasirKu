@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ConfirmDialog, Field, Header, Screen, T } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
 export default function PengaturanScreen() {
@@ -81,5 +81,5 @@ export default function PengaturanScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, gap: space.md },
-  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...glass },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.lg, ...panel },
 });

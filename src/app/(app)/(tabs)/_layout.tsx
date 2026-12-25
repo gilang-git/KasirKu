@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
-import { Gradient, Icon, T, Tap } from '@/components/ui';
+import { BrandSurface, Icon, T, Tap } from '@/components/ui';
 import { colors, font, radius, space } from '@/constants/theme';
 import type { IconName } from '@/lib/catalog';
 import { useStore } from '@/lib/store';
@@ -54,7 +54,7 @@ function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps
         {tabs.slice(0, 2)}
         <View style={styles.fabSlot}>
           <Tap onPress={() => router.push('/kategori')} accessibilityLabel="Transaksi baru" style={styles.fab}>
-            <Gradient style={StyleSheet.absoluteFill} />
+            <BrandSurface style={StyleSheet.absoluteFill} />
             <Icon name="plus" size={32} color="#FFFFFF" />
           </Tap>
         </View>
@@ -67,7 +67,7 @@ function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps
 export default function TabsLayout() {
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
         <Tabs.Screen name="beranda" options={{ title: 'Beranda' }} />
         <Tabs.Screen name="produk" options={{ title: 'Produk' }} />
@@ -84,9 +84,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingTop: space.md,
-    backgroundColor: colors.sheet,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.glassBorder,
+    borderTopColor: colors.border,
   },
   tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 2 },
   tabLabelActive: { fontFamily: font.bold },
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.ink,
     borderWidth: 4,
-    borderColor: colors.sheet,
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

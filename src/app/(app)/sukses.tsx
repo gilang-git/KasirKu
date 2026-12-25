@@ -5,7 +5,7 @@ import { Animated, Platform, BackHandler, ScrollView, StyleSheet, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TransactionSummary } from '@/components/transaction-summary';
-import { Button, EmptyState, Gradient, Icon, Money, Screen, T } from '@/components/ui';
+import { Button, EmptyState, BrandSurface, Icon, Money, Screen, T } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 import { goHome } from '@/lib/nav';
 import { useStore } from '@/lib/store';
@@ -51,7 +51,7 @@ export default function SuksesScreen() {
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.slab, { paddingTop: insets.top + space.xxl }]}>
-          <Gradient style={StyleSheet.absoluteFill} />
+          <BrandSurface style={StyleSheet.absoluteFill} />
           <Animated.View style={[styles.check, { transform: [{ scale: pop }] }]}>
             <Icon name="check-bold" size={34} color={colors.primary} />
           </Animated.View>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, ConfirmDialog, Icon, Screen, Slab, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import type { IconName } from '@/lib/catalog';
 import { useStore } from '@/lib/store';
 
@@ -12,10 +12,17 @@ const LINKS: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Pengaturan Toko', icon: 'cog-outline', href: '/pengaturan' },
 ];
 
+const ADMIN_LINK: { label: string; icon: IconName; href: Href } = {
+  label: 'Menu Admin',
+  icon: 'shield-crown-outline',
+  href: '/admin',
+};
+
 export default function AkunScreen() {
   const router = useRouter();
   const { user, settings, logout } = useStore();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const links = user?.role === 'admin' ? [ADMIN_LINK, ...LINKS] : LINKS;
   const initials = (user?.name ?? '')
     .split(' ')
     .slice(0, 2)
@@ -36,14 +43,17 @@ export default function AkunScreen() {
               {user?.name}
             </T>
             <T color={colors.onInkMuted} numberOfLines={1}>
-              {user?.username} · {settings.storeName}
+              {user?.username} · {user?.role === 'admin' ? 'Admin' : 'Kasir'}
+            </T>
+            <T variant="small" color={colors.onInkMuted} numberOfLines={1}>
+              {settings.storeName}
             </T>
           </View>
         </Slab>
 
         <View style={styles.body}>
           <View style={styles.card}>
-            {LINKS.map((link, i) => (
+            {links.map((link, i) => (
               <Tap key={link.label} onPress={() => router.push(link.href)} accessibilityLabel={link.label} style={[styles.link, i > 0 && styles.divider]}>
                 <Icon name={link.icon} size={24} color={colors.ink} />
                 <T variant="title" style={styles.flex}>
@@ -78,9 +88,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingBottom: space.xxl + space.lg, gap: space.xl },
   slab: { gap: space.lg, paddingBottom: space.xxl },
-  avatar: { width: 72, height: 72, borderRadius: radius.lg, backgroundColor: colors.inkSoft, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)', alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 72, height: 72, borderRadius: radius.lg, backgroundColor: colors.inkRaised, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)', alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: space.lg, gap: space.lg },
-  card: { borderRadius: radius.md, ...glass },
+  card: { borderRadius: radius.md, ...panel },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
 });

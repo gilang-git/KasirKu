@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ConfirmDialog, EmptyState, Header, Money, ProductThumb, Screen, Stepper, T, Tap } from '@/components/ui';
-import { colors, glass, radius, space } from '@/constants/theme';
+import { colors, panel, radius, space } from '@/constants/theme';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
 
@@ -89,17 +89,17 @@ export default function KeranjangScreen() {
 const styles = StyleSheet.create({
   clear: { minHeight: 44, justifyContent: 'center', paddingHorizontal: space.sm },
   list: { flexGrow: 1, paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.sm },
-  row: { flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.md, ...glass },
+  row: { flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.md, ...panel },
   info: { flex: 1, gap: 2 },
   rowBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
   footer: {
     paddingHorizontal: space.lg,
     paddingTop: space.xl,
     gap: space.lg,
-    backgroundColor: colors.sheet,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: colors.glassBorder,
+    borderColor: colors.border,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
   },

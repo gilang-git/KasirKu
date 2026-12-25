@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { Icon, ProductThumb, T, Tap } from '@/components/ui';
-import { colors, font, glass, radius, space } from '@/constants/theme';
+import { colors, font, panel, radius, space } from '@/constants/theme';
 import type { Product } from '@/lib/catalog';
 import { rupiah } from '@/lib/format';
 import { useStore } from '@/lib/store';
@@ -24,11 +24,11 @@ export function AddButton({ product }: { product: Product }) {
   return (
     <Tap onPress={add} accessibilityLabel={`Tambah ${product.name} ke keranjang`} hitSlop={10}>
       <Animated.View style={[styles.add, { transform: [{ scale }] }]}>
-        <Icon name="plus" size={22} color="#FFFFFF" />
+        <Icon name="plus" size={22} color={colors.onInk} />
       </Animated.View>
       {qty > 0 && (
         <View style={styles.badge} accessibilityLabel={`${qty} di keranjang`}>
-          <T variant="small" color="#FFFFFF" style={styles.badgeText}>
+          <T variant="small" color={colors.onAccent} style={styles.badgeText}>
             {qty}
           </T>
         </View>
@@ -55,7 +55,7 @@ export function ProductCard({ product }: { product: Product }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, ...glass, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
+  card: { flex: 1, ...panel, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   name: { minHeight: 44, marginTop: space.xs },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   price: { flex: 1, fontFamily: font.extrabold },

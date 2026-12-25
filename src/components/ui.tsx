@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
@@ -20,9 +19,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { colors, font, glass, gradient, radius, space, type, type TypeVariant } from '@/constants/theme';
+import { colors, font, panel, radius, space, type, type TypeVariant } from '@/constants/theme';
 import { categoryById, type IconName, type Product } from '@/lib/catalog';
 import { rupiah } from '@/lib/format';
 
@@ -74,18 +72,42 @@ export function Tap({
   style,
   children,
   disabled,
+  onBlur,
+  onFocus,
+  onHoverIn,
+  onHoverOut,
   ...props
 }: Omit<PressableProps, 'style' | 'children'> & { style?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={6}
       disabled={disabled}
       {...props}
+      onHoverIn={(event) => {
+        setHovered(Platform.OS === 'web');
+        onHoverIn?.(event);
+      }}
+      onHoverOut={(event) => {
+        setHovered(false);
+        onHoverOut?.(event);
+      }}
+      onFocus={(event) => {
+        setFocused(Platform.OS === 'web');
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       style={(state) => [
         style,
+        hovered && styles.hovered,
         state.pressed && styles.pressed,
-        keyboardNavigation && (state as { focused?: boolean }).focused && styles.focused,
+        keyboardNavigation && focused && styles.focused,
         disabled && styles.disabled,
       ]}>
       {children}
@@ -106,8 +128,8 @@ type ButtonProps = {
 };
 
 const BUTTON_FG: Record<ButtonVariant, string> = {
-  primary: '#FFFFFF',
-  accent: '#FFFFFF',
+  primary: colors.onPrimary,
+  accent: colors.onPrimary,
   outline: colors.ink,
   light: colors.ink,
   danger: colors.danger,
@@ -122,7 +144,6 @@ export function Button({ label, onPress, variant = 'primary', icon, trailingIcon
       accessibilityLabel={label}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={[styles.button, styles[`button_${variant}`], style]}>
-      {variant === 'accent' && <Gradient style={StyleSheet.absoluteFill} />}
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
@@ -160,56 +181,17 @@ export function IconButton({
   );
 }
 
-export function Gradient({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return (
-    <LinearGradient colors={gradient.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={style}>
-      {children}
-    </LinearGradient>
-  );
-}
-
-const BLOBS = [
-  { id: 'backdrop-a', cx: 92, cy: 6, r: 62, color: '#9F86F2', opacity: 0.55 },
-  { id: 'backdrop-b', cx: 0, cy: 52, r: 58, color: '#7FB0FA', opacity: 0.5 },
-  { id: 'backdrop-c', cx: 100, cy: 98, r: 56, color: '#C79BF0', opacity: 0.45 },
-];
-
-function Backdrop() {
-  return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" pointerEvents="none">
-      <Defs>
-        <SvgLinearGradient id="backdrop-base" x1="0" y1="0" x2="1" y2="1">
-          {gradient.page.map((color, i) => (
-            <Stop key={color} offset={i / (gradient.page.length - 1)} stopColor={color} />
-          ))}
-        </SvgLinearGradient>
-        {BLOBS.map((blob) => (
-          <RadialGradient key={blob.id} id={blob.id} cx={blob.cx} cy={blob.cy} r={blob.r} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={blob.color} stopOpacity={blob.opacity} />
-            <Stop offset="1" stopColor={blob.color} stopOpacity={0} />
-          </RadialGradient>
-        ))}
-      </Defs>
-      <Rect width="100" height="100" fill="url(#backdrop-base)" />
-      {BLOBS.map((blob) => (
-        <Rect key={blob.id} width="100" height="100" fill={`url(#${blob.id})`} />
-      ))}
-    </Svg>
-  );
+export function BrandSurface({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.brandSurface, style]}>{children}</View>;
 }
 
 export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return (
-    <View style={[styles.screen, style]}>
-      <Backdrop />
-      {children}
-    </View>
-  );
+  return <View style={[styles.screen, style]}>{children}</View>;
 }
 
 export function Slab({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets();
-  return <Gradient style={[styles.slab, { paddingTop: insets.top + space.md }, style]}>{children}</Gradient>;
+  return <BrandSurface style={[styles.slab, { paddingTop: insets.top + space.md }, style]}>{children}</BrandSurface>;
 }
 
 export function Header({ title, right, onBack }: { title: string; right?: ReactNode; onBack?: () => void }) {
@@ -240,7 +222,7 @@ export function Field({
     <View style={[styles.field, style, focused && styles.fieldFocused, error && styles.fieldError]}>
       {icon && <MaterialCommunityIcons name={icon} size={20} color={focused ? colors.ink : colors.muted} />}
       <TextInput
-        placeholderTextColor={colors.faint}
+        placeholderTextColor={colors.subtle}
         accessibilityLabel={props.placeholder}
         {...props}
         onFocus={(e) => {
@@ -356,7 +338,7 @@ export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () 
     <Modal visible={!!uri} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.viewer}>
         {uri && <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="contain" accessibilityLabel="Foto bukti pembayaran" />}
-        <IconButton icon="close" label="Tutup foto" color="#FFFFFF" onPress={onClose} style={[styles.viewerClose, { top: insets.top + space.sm }]} />
+        <IconButton icon="close" label="Tutup foto" color={colors.onMedia} onPress={onClose} style={[styles.viewerClose, { top: insets.top + space.sm }]} />
       </View>
     </Modal>
   );
@@ -365,10 +347,12 @@ export function PhotoViewer({ uri, onClose }: { uri: string | null; onClose: () 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
-  pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
-  focused: { outlineColor: colors.accent, outlineWidth: 3, outlineStyle: 'solid', outlineOffset: 2 },
-  disabled: { opacity: 0.45 },
+  hovered: { opacity: 0.94 },
+  pressed: { opacity: 0.92, transform: [{ scale: 0.985 }] },
+  focused: { outlineColor: colors.ring, outlineWidth: 3, outlineStyle: 'solid', outlineOffset: 2 },
+  disabled: { opacity: 0.48 },
   screen: { flex: 1, backgroundColor: colors.bg },
+  brandSurface: { backgroundColor: colors.ink },
   money: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, maxWidth: '100%' },
   moneyDigits: { flexShrink: 1, fontFamily: font.extrabold, fontVariant: ['tabular-nums'] },
   slab: {
@@ -379,7 +363,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.xl,
   },
   button: {
-    minHeight: 56,
+    minHeight: 52,
     borderRadius: radius.md,
     paddingHorizontal: space.xl,
     flexDirection: 'row',
@@ -388,8 +372,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
     overflow: 'hidden',
   },
-  button_primary: { backgroundColor: colors.ink },
-  button_accent: { backgroundColor: colors.ink },
+  button_primary: { backgroundColor: colors.primary },
+  button_accent: { backgroundColor: colors.primaryDark },
   button_outline: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.ink },
   button_light: { backgroundColor: '#FFFFFF' },
   button_danger: { backgroundColor: colors.dangerSoft },
@@ -401,7 +385,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingBottom: space.md,
   },
-  back: { borderRadius: radius.md, ...glass },
+  back: { borderRadius: radius.md, ...panel },
   headerTitle: { flex: 1 },
   field: {
     flexDirection: 'row',
@@ -411,7 +395,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: colors.glassBorder,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   fieldFocused: { borderColor: colors.ink },
@@ -430,12 +414,12 @@ const styles = StyleSheet.create({
   },
   emptyAction: { marginTop: space.lg, alignSelf: 'stretch' },
   thumb: { alignItems: 'center', justifyContent: 'center' },
-  stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.sm, backgroundColor: colors.fill },
-  stepperButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.sm, backgroundColor: colors.surfaceSoft },
+  stepperButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   stepperQty: { minWidth: 28, textAlign: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(19, 26, 53, 0.5)', alignItems: 'center', justifyContent: 'center', padding: space.xl },
-  dialog: { width: '100%', maxWidth: 380, backgroundColor: colors.sheet, borderRadius: radius.lg, padding: space.xl, gap: space.sm },
+  dialog: { width: '100%', maxWidth: 380, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.xl, gap: space.sm },
   dialogActions: { flexDirection: 'row', gap: space.md, marginTop: space.lg },
-  viewer: { flex: 1, backgroundColor: colors.camera },
+  viewer: { flex: 1, backgroundColor: colors.media },
   viewerClose: { position: 'absolute', left: space.sm, backgroundColor: 'rgba(0,0,0,0.45)' },
 });

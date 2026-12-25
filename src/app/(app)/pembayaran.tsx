@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, EmptyState, Gradient, Header, Icon, Money, Screen, T, Tap } from '@/components/ui';
+import { Button, EmptyState, BrandSurface, Header, Icon, Money, Screen, T, Tap } from '@/components/ui';
 import { colors, radius, space } from '@/constants/theme';
 import type { IconName } from '@/lib/catalog';
 import { useStore, type PaymentMethod } from '@/lib/store';
@@ -47,7 +47,7 @@ export default function PembayaranScreen() {
       <Header title="Pembayaran" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.total}>
-          <Gradient style={StyleSheet.absoluteFill} />
+          <BrandSurface style={StyleSheet.absoluteFill} />
           <T variant="label" color={colors.onInkMuted}>
             Total belanja, {cartCount} barang
           </T>
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: colors.glassBorder,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   methodSelected: { borderColor: colors.ink },
@@ -119,12 +119,12 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: radius.full,
     borderWidth: 2,
-    borderColor: colors.faint,
+    borderColor: colors.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioSelected: { borderColor: colors.ink, backgroundColor: colors.ink },
-  methodIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
+  methodIcon: { width: 48, height: 48, borderRadius: radius.sm, backgroundColor: colors.surfaceSoft, alignItems: 'center', justifyContent: 'center' },
   methodIconSelected: { backgroundColor: colors.ink },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md },
 });

@@ -8,7 +8,7 @@ import { compactRupiah } from '@/lib/format';
 
 type Series = { name: string; color: string; values: number[] };
 
-const PAD = { top: 30, right: 12, bottom: 24, left: 40 };
+const PAD = { top: 30, right: 12, bottom: 28, left: 64 };
 
 function niceMax(value: number) {
   if (value <= 0) return 1;
@@ -38,7 +38,7 @@ export function AreaChart({ series, labels, height = 190 }: { series: Series[]; 
   let peak = { s: 0, i: 0 };
   series.forEach((s, si) => s.values.forEach((v, i) => v > series[peak.s].values[peak.i] && (peak = { s: si, i })));
   const peakValue = series[peak.s].values[peak.i];
-  const bubbleX = Math.min(Math.max(x(peak.i), PAD.left + 22), width - PAD.right - 22);
+  const bubbleX = Math.min(Math.max(x(peak.i), PAD.left + 25), width - PAD.right - 25);
 
   return (
     <View
@@ -60,12 +60,12 @@ export function AreaChart({ series, labels, height = 190 }: { series: Series[]; 
             <Line key={t} x1={PAD.left} x2={width - PAD.right} y1={y(max * t)} y2={y(max * t)} stroke={colors.border} strokeWidth={1} />
           ))}
           {[0, 0.5, 1].map((t) => (
-            <SvgText key={t} x={PAD.left - 8} y={y(max * t) + 4} fontSize={10} fontFamily={font.medium} fill={colors.muted} textAnchor="end">
+            <SvgText key={t} x={PAD.left - 8} y={y(max * t) + 4} fontSize={12} fontFamily={font.medium} fill={colors.muted} textAnchor="end">
               {compactRupiah(max * t)}
             </SvgText>
           ))}
           {labels.map((label, i) => (
-            <SvgText key={i} x={x(i)} y={height - 6} fontSize={10} fontFamily={font.medium} fill={colors.muted} textAnchor="middle">
+            <SvgText key={i} x={x(i)} y={height - 6} fontSize={12} fontFamily={font.medium} fill={colors.muted} textAnchor="middle">
               {label}
             </SvgText>
           ))}
@@ -89,8 +89,8 @@ export function AreaChart({ series, labels, height = 190 }: { series: Series[]; 
             <>
               <Line x1={x(peak.i)} x2={x(peak.i)} y1={y(peakValue)} y2={base} stroke={series[peak.s].color} strokeWidth={1} strokeDasharray="3 3" />
               <Circle cx={x(peak.i)} cy={y(peakValue)} r={5} fill="#FFFFFF" stroke={series[peak.s].color} strokeWidth={2.5} />
-              <Rect x={bubbleX - 22} y={y(peakValue) - 28} width={44} height={18} rx={6} fill="#FFFFFF" />
-              <SvgText x={bubbleX} y={y(peakValue) - 15} fontSize={10} fontFamily={font.bold} fill={colors.text} textAnchor="middle">
+              <Rect x={bubbleX - 25} y={y(peakValue) - 28} width={50} height={18} rx={6} fill="#FFFFFF" />
+              <SvgText x={bubbleX} y={y(peakValue) - 15} fontSize={11} fontFamily={font.bold} fill={colors.text} textAnchor="middle">
                 {compactRupiah(peakValue)}
               </SvgText>
             </>
@@ -115,7 +115,7 @@ export function Donut({ share, size = 64, label, empty }: { share: number; size?
             <Stop offset="1" stopColor="#4FA3F7" />
           </LinearGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={empty ? colors.fill : colors.accent} strokeWidth={stroke} fill="none" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={empty ? colors.surfaceSoft : colors.accent} strokeWidth={stroke} fill="none" />
         {!empty && share >= 1 && <Circle cx={size / 2} cy={size / 2} r={r} stroke={`url(#${uid})`} strokeWidth={stroke} fill="none" />}
         {!empty && share > 0 && share < 1 && (
           <Circle

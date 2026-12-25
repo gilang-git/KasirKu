@@ -131,7 +131,7 @@ export default function KameraScreen() {
             disabled={!cameraReady || capturing}
             accessibilityLabel="Ambil foto bukti pembayaran"
             style={styles.shutter}>
-            {capturing ? <ActivityIndicator color={colors.camera} /> : <View style={styles.shutterInner} />}
+            {capturing ? <ActivityIndicator color={colors.media} /> : <View style={styles.shutterInner} />}
           </Tap>
           <IconButton
             icon="camera-flip-outline"
@@ -161,7 +161,7 @@ export default function KameraScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.camera, gap: space.lg },
+  root: { flex: 1, backgroundColor: colors.media, gap: space.lg },
   center: { textAlign: 'center' },
   stretch: { alignSelf: 'stretch', marginTop: space.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm },

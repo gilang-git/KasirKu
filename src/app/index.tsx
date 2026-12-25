@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LogoMark, Storefront } from '@/components/brand';
-import { Button, Gradient, T } from '@/components/ui';
+import { Button, BrandSurface, T } from '@/components/ui';
 import { colors, font, space } from '@/constants/theme';
 import { useStore } from '@/lib/store';
 
@@ -15,12 +15,12 @@ export default function SplashScreen() {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.xxl }]}>
-      <Gradient style={StyleSheet.absoluteFill} />
+      <BrandSurface style={StyleSheet.absoluteFill} />
       <StatusBar style="light" />
       <View style={styles.brand}>
         <LogoMark size={56} inverted />
         <T variant="display" color="#FFFFFF" accessibilityRole="header" style={styles.wordmark}>
-          Kasir{'\n'}Ku
+          KasirKu
         </T>
         <T variant="title" color="#FFFFFF">
           Kasir praktis, usaha makin lancar.
@@ -41,9 +41,9 @@ export default function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primary, justifyContent: 'space-between', paddingHorizontal: space.xl },
+  root: { flex: 1, backgroundColor: colors.primary, paddingHorizontal: space.xl },
   brand: { gap: space.sm },
-  wordmark: { fontFamily: font.extrabold, fontSize: 72, lineHeight: 70, letterSpacing: -3, marginLeft: -3 },
-  scene: { alignItems: 'center' },
+  wordmark: { fontFamily: font.extrabold, fontSize: 56, lineHeight: 64, letterSpacing: -2 },
+  scene: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loading: { height: 56, justifyContent: 'center' },
 });
